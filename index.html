@@ -96,6 +96,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
         <h1>🎣 2D Рыбалка со Скилчеком</h1>
         <div class="stats-row">
             <div class="player-tag" id="playerTag">👤 Игрок</div>
+            <div class="stat" id="locationLbl">📍 Пруд</div>
             <div class="stat">Улов: <span id="cCnt">0</span> | <span id="tW">0.0</span> кг</div>
             <div class="stat">🎣 <span id="rodLbl">Базовая</span></div>
             <div class="stat coins">💰 <span id="coinsEl">0</span></div>
@@ -630,6 +631,7 @@ function checkSC(){
 }
 
 function updUI(){
+    $("locationLbl").textContent=activeLocation==="lake"?"📍 Озеро":"📍 Пруд";
     $("cCnt").textContent=cCnt;$("tW").textContent=tW.toFixed(1);
     $("coinsEl").textContent=coins.toLocaleString("ru-RU");$("bagCnt").textContent=inv.length;
     $("rodLbl").textContent=getRod().name.replace(" удочка","").replace(" спиннинг","");
