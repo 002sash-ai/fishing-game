@@ -114,6 +114,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
         <button class="b-main" id="actBtn">Забросить удочку (Пробел)</button>
         <button class="b-bag" id="bagBtn">🧺 Садок (<span id="bagCnt">0</span>)</button>
         <button class="b-shop" id="shopBtn">🏪 Удочки</button>
+        <button class="b-cat" id="locationsBtn">🗺️ Локации</button>
         <button class="b-cat" id="catBtn">📖 Каталог (<span id="catCnt">0/10</span>)</button>
     </div>
 
@@ -136,6 +137,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="mb" id="catM"><div class="modal"><div class="mh"><h2>📖 Каталог (<span id="mCnt">0 из 10</span>)</h2><div style="display:flex;gap:8px;align-items:center"><button class="b-act b-rst" onclick="resetSave()">Сброс</button><button class="x-btn" onclick="closeM()">✕</button></div></div><div class="list" id="fList"></div></div></div>
 <div class="mb" id="bagM"><div class="modal"><div class="mh"><h2>🧺 Садок — Продажа</h2><button class="x-btn" onclick="closeM()">✕</button></div><div class="sum"><div>В садке: <strong id="bTot">0</strong><br>Цена: <strong style="color:#ffd54f" id="bVal">0 💰</strong></div><button class="b-act b-all" id="sellAllBtn" disabled>Продать всё</button></div><div class="list" id="bList"></div></div></div>
 <div class="mb" id="shopM"><div class="modal"><div class="mh"><h2>🏪 Магазин удочек</h2><button class="x-btn" onclick="closeM()">✕</button></div><div class="sum"><div>Ваш баланс: <strong style="color:#ffd54f" id="sCoins">0 💰</strong></div><div style="font-size:.82rem;color:#b0bec5">Увеличивают зону и шанс редких рыб</div></div><div class="list" id="sList"></div></div></div>
+<div class="mb" id="locationsM"><div class="modal"><div class="mh"><h2>🗺️ Локации</h2><button class="x-btn" onclick="closeM()">✕</button></div><div class="list" id="locationsList"></div></div></div>
 
 
 <div class="name-overlay" id="nameOverlay">
@@ -151,6 +153,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 const SAVE_KEY="fishing_skillcheck_save_v1";
 const PLAYER_NAME_KEY="fishing_skillcheck_player_name_v1";
 let playerName=localStorage.getItem(PLAYER_NAME_KEY)||"";
+let activeLocation="pond",lakeOwned=false;
 
 let actx=null,muted=false;
 function initAudio(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}
@@ -507,7 +510,7 @@ function drawLightning(t){
 }
 
 function saveGame(){
-    try{localStorage.setItem(SAVE_KEY,JSON.stringify({cCnt,tW,coins,disc,inv,uid,ownedRods,eqRodId,muted,lightningBonus,mythicCasts,mythicPending}))}catch(e){}
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify({cCnt,tW,coins,disc,inv,uid,ownedRods,eqRodId,muted,lightningBonus,mythicCasts,mythicPending,activeLocation,lakeOwned}))}catch(e){}
 }
 function loadGame(){
     try{
@@ -525,13 +528,16 @@ function loadGame(){
         if(typeof d.lightningBonus==="boolean")lightningBonus=d.lightningBonus;
         if(Number.isInteger(d.mythicCasts)&&d.mythicCasts>=0)mythicCasts=d.mythicCasts;
         if(typeof d.mythicPending==="boolean")mythicPending=d.mythicPending;
+        if(d.activeLocation==="pond"||d.activeLocation==="lake")activeLocation=d.activeLocation;
+        if(typeof d.lakeOwned==="boolean")lakeOwned=d.lakeOwned;
+        if(activeLocation==="lake"&&!lakeOwned)activeLocation="pond";
     }catch(e){}
 }
 function resetSave(){
     if(!confirm("Сбросить весь прогресс (монеты, удочки, садок и каталог)?"))return;
     localStorage.removeItem(SAVE_KEY);
     cCnt=0;tW=0;coins=0;disc={};inv=[];uid=1;ownedRods=[0];eqRodId=0;
-    lightningBonus=false;lightningFx=null;mythicCasts=0;mythicPending=false;
+    lightningBonus=false;lightningFx=null;mythicCasts=0;mythicPending=false;activeLocation="pond";lakeOwned=false;
     updUI();renderCat();closeM();$("st").textContent="Прогресс сброшен.";
 }
 
@@ -652,7 +658,9 @@ function loop(now){
         ctx.fill();
     });
 
-    const wg=ctx.createLinearGradient(0,160,0,340);wg.addColorStop(0,"#0077b6");wg.addColorStop(.5,"#023e8a");wg.addColorStop(1,"#03045e");
+    const wg=ctx.createLinearGradient(0,160,0,340);
+    if(activeLocation==="lake"){wg.addColorStop(0,"#168aad");wg.addColorStop(.5,"#126782");wg.addColorStop(1,"#073b4c");}
+    else{wg.addColorStop(0,"#0077b6");wg.addColorStop(.5,"#023e8a");wg.addColorStop(1,"#03045e");}
     ctx.fillStyle=wg;ctx.fillRect(0,160,680,180);
 
     ctx.strokeStyle="rgba(255,255,255,.12)";ctx.lineWidth=1.5;
@@ -684,14 +692,23 @@ function loop(now){
         ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.stroke();
     }
 
-    ctx.fillStyle="#2d6a4f";ctx.beginPath();ctx.moveTo(0,142);ctx.quadraticCurveTo(110,138,155,180);ctx.lineTo(0,198);ctx.fill();
-    for(let r=0;r<4;r++){
-        const cx=18+r*11,sway=Math.sin(wt*1.8+r)*4;
-        ctx.strokeStyle="#52b788";ctx.lineWidth=2;
-        ctx.beginPath();ctx.moveTo(cx,152);ctx.quadraticCurveTo(cx+sway*.5,125,cx+sway,102+r*4);ctx.stroke();
-        ctx.fillStyle="#5c4033";ctx.beginPath();ctx.ellipse(cx+sway,106+r*4,2.5,7,sway*.04,0,Math.PI*2);ctx.fill();
+    if(activeLocation==="lake"){
+        ctx.fillStyle="#476b55";ctx.beginPath();ctx.moveTo(0,132);ctx.quadraticCurveTo(95,112,175,166);ctx.lineTo(0,205);ctx.fill();
+        ctx.fillStyle="#657b70";ctx.beginPath();ctx.moveTo(0,153);ctx.lineTo(42,116);ctx.lineTo(86,151);ctx.lineTo(128,108);ctx.lineTo(190,166);ctx.lineTo(0,212);ctx.fill();
+        ctx.fillStyle="#355e4b";ctx.beginPath();ctx.moveTo(0,145);ctx.quadraticCurveTo(65,125,155,172);ctx.lineTo(0,205);ctx.fill();
+        for(let r=0;r<5;r++){const tx=18+r*25,ty=130+(r%2)*12;ctx.fillStyle="#254f3d";ctx.beginPath();ctx.moveTo(tx,ty-38);ctx.lineTo(tx-13,ty+3);ctx.lineTo(tx+13,ty+3);ctx.closePath();ctx.fill();ctx.fillStyle="#397653";ctx.beginPath();ctx.moveTo(tx,ty-25);ctx.lineTo(tx-11,ty+10);ctx.lineTo(tx+11,ty+10);ctx.closePath();ctx.fill();}
+        ctx.fillStyle="#806044";ctx.fillRect(42,158,150,10);ctx.fillRect(62,168,8,43);ctx.fillRect(174,168,8,43);
+        ctx.fillStyle="#a58a65";ctx.fillRect(186,158,12,10);ctx.fillRect(193,168,8,25);
+    }else{
+        ctx.fillStyle="#2d6a4f";ctx.beginPath();ctx.moveTo(0,142);ctx.quadraticCurveTo(110,138,155,180);ctx.lineTo(0,198);ctx.fill();
+        for(let r=0;r<4;r++){
+            const cx=18+r*11,sway=Math.sin(wt*1.8+r)*4;
+            ctx.strokeStyle="#52b788";ctx.lineWidth=2;
+            ctx.beginPath();ctx.moveTo(cx,152);ctx.quadraticCurveTo(cx+sway*.5,125,cx+sway,102+r*4);ctx.stroke();
+            ctx.fillStyle="#5c4033";ctx.beginPath();ctx.ellipse(cx+sway,106+r*4,2.5,7,sway*.04,0,Math.PI*2);ctx.fill();
+        }
+        ctx.fillStyle="#6f4e37";ctx.fillRect(42,158,132,12);ctx.fillRect(66,170,8,38);ctx.fillRect(148,170,8,38);
     }
-    ctx.fillStyle="#6f4e37";ctx.fillRect(42,158,132,12);ctx.fillRect(66,170,8,38);ctx.fillRect(148,170,8,38);
 
     const bob=Math.sin(wt*1.5)*1.2;
     ctx.fillStyle="#1b263b";ctx.fillRect(126,127+bob,16,31);
@@ -824,6 +841,28 @@ function renderBag(){
     });
 }
 
+function renderLocations(){
+    const list=$("locationsList");list.innerHTML="";
+    const places=[
+        {id:"pond",name:"Пруд",desc:"Начальная локация. Спокойный пруд и знакомое место для рыбалки.",price:0},
+        {id:"lake",name:"Озеро",desc:"Большое лесное озеро с каменистым берегом, дальними холмами и новым оформлением.",price:100000}
+    ];
+    places.forEach(place=>{
+        const owned=place.id==="pond"||lakeOwned;
+        const selected=activeLocation===place.id;
+        const card=document.createElement("div");card.className="card"+(selected?" equipped":"")+(owned?"":" locked");
+        const pv=document.createElement("div");pv.className="prev";
+        const icon=document.createElement("div");icon.style.fontSize="2rem";icon.textContent=place.id==="pond"?"🌿":"🏞️";pv.appendChild(icon);
+        const dt=document.createElement("div");dt.className="det";
+        dt.innerHTML=`<div class="fn">${place.name}</div><div class="fm">${place.desc}</div>`;
+        const btn=document.createElement("button");btn.className="b-act b-buy";
+        if(selected){btn.className="b-act b-eq";btn.textContent="Выбрана";btn.disabled=true}
+        else if(owned){btn.textContent="Выбрать";btn.onclick=()=>{activeLocation=place.id;saveGame();renderLocations();$("st").textContent="Локация: "+place.name};}
+        else{btn.textContent="Купить (100 000 💰)";btn.disabled=coins<place.price;btn.onclick=()=>{if(coins<place.price)return;coins-=place.price;lakeOwned=true;activeLocation="lake";saveGame();updUI();renderLocations();playSnd("catch");$("st").textContent="Открыта новая локация: Озеро!"};}
+        card.append(pv,dt,btn);list.appendChild(card);
+    });
+}
+
 function renderShop(){
     $("sCoins").textContent=coins.toLocaleString("ru-RU")+" 💰";
     const sl=$("sList");sl.innerHTML="";
@@ -846,8 +885,8 @@ function renderShop(){
     });
 }
 
-function closeM(){$("catM").classList.remove("open");$("bagM").classList.remove("open");$("shopM").classList.remove("open")}
-function anyOpen(){return $("catM").classList.contains("open")||$("bagM").classList.contains("open")||$("shopM").classList.contains("open")}
+function closeM(){$("catM").classList.remove("open");$("bagM").classList.remove("open");$("shopM").classList.remove("open");$("locationsM").classList.remove("open")}
+function anyOpen(){return $("catM").classList.contains("open")||$("bagM").classList.contains("open")||$("shopM").classList.contains("open")||$("locationsM").classList.contains("open")}
 function act(){if(!anyOpen()){if(state==="IDLE")cast();else if(state==="BITE")checkSC()}}
 
 $("sndBtn").onclick=()=>{muted=!muted;saveGame();updUI()};
@@ -855,8 +894,9 @@ $("actBtn").onclick=act;
 $("catBtn").onclick=()=>{renderCat();$("catM").classList.add("open")};
 $("bagBtn").onclick=()=>{renderBag();$("bagM").classList.add("open")};
 $("shopBtn").onclick=()=>{renderShop();$("shopM").classList.add("open")};
+$("locationsBtn").onclick=()=>{renderLocations();$("locationsM").classList.add("open")};
 $("sellAllBtn").onclick=()=>{if(inv.length){const v=inv.reduce((s,x)=>s+x.pr,0);coins+=v;inv=[];playSnd("coin");saveGame();updUI();renderBag();$("st").textContent=`Весь улов продан за ${v.toLocaleString("ru-RU")} монет!`}};
-["catM","bagM","shopM"].forEach(id=>$(id).onclick=e=>{if(e.target.id===id)closeM()});
+["catM","bagM","shopM","locationsM"].forEach(id=>$(id).onclick=e=>{if(e.target.id===id)closeM()});
 window.onkeydown=e=>{if(e.code==="Space"){e.preventDefault();act()}else if(e.code==="Escape")closeM()};
 
 loadGame();
