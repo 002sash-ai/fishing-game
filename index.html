@@ -436,6 +436,14 @@ let state="IDLE",cCnt=0,tW=0,coins=0,disc={},inv=[],uid=1;
 let ownedRods=[0],eqRodId=0;
 let curFish=null,show=null,cPos=0,cDir=1,zStart=40,zWidth=25,cSpd=.5;
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+cv.addEventListener("click",e=>{
+    if(!santaGift)return;
+    const rect=cv.getBoundingClientRect();
+    const x=(e.clientX-rect.left)*cv.width/rect.width;
+    const y=(e.clientY-rect.top)*cv.height/rect.height;
+    if(Math.hypot(x-santaGift.x,y-santaGift.y)<=32)collectSantaGift();
+});
+
 
 let bx=420,by=195,wt=0;
 let castAnim=null,rodSwing=0;
@@ -443,6 +451,9 @@ let rips=[],splashes=[],bubbles=[];
 // Бонус молнии действует до первой успешно пойманной рыбы.
 let lightningBonus=false,lightningFx=null;
 let radioactiveFishRemaining=0,radioactiveCastsRemaining=0;
+let santaEventUntil=0,santaNextCheck=Date.now()+30000,santaFlight=null,santaGift=null;
+let santaNextFlight=0;
+
 let mythicCasts=0,mythicPending=false;
 const bgFish=[
     {x:180,y:250,vx:.35,sz:.32,c:"rgba(10,30,60,.35)"},
@@ -532,6 +543,86 @@ function drawRadioactiveAura(x,y,scale,t){
         ctx.beginPath();ctx.arc(px,py,1.8+(i%3)*.65,0,Math.PI*2);ctx.fill();
     }
     ctx.restore();
+}
+
+
+function startSantaEvent(now){
+    santaEventUntil=now+10*60*1000;
+    santaNextFlight=now;
+    $("st").textContent="🎅🐟 РЫБНЫЙ САНТА! Праздничное событие началось на 10 минут!";
+}
+function checkSantaEvent(now){
+    if(now>=santaNextCheck){
+        santaNextCheck=now+30000;
+        if(santaEventUntil<=now && Math.random()<0.01)startSantaEvent(now);
+    }
+    if(santaEventUntil>now && !santaFlight && now>=santaNextFlight){
+        santaFlight={start:now,duration:9000,giftDropped:false};
+        santaNextFlight=now+30000;
+    }
+    if(santaEventUntil>0 && now>=santaEventUntil){
+        santaEventUntil=0;santaFlight=null;
+        if(santaGift)santaGift=null;
+    }
+}
+function drawSantaEvent(t){
+    const now=Date.now();checkSantaEvent(now);
+    if(santaFlight){
+        const p=Math.min(1,(t-santaFlight.start)/santaFlight.duration);
+        const x=-100+p*880,y=48+Math.sin(p*Math.PI*4)*7;
+        ctx.save();
+        ctx.font="25px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+        ctx.fillText("🦌 🦌 🦌",x-18,y-16);
+        // Санки и красный костюм Санты.
+        ctx.fillStyle="#b71c1c";ctx.beginPath();ctx.roundRect(x-25,y+3,56,20,7);ctx.fill();
+        ctx.strokeStyle="#ffd54f";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-34,y+25);ctx.quadraticCurveTo(x+2,y+34,x+38,y+24);ctx.stroke();
+        ctx.fillStyle="#f5f5f5";ctx.beginPath();ctx.arc(x+1,y-7,17,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#c62828";ctx.beginPath();ctx.arc(x+1,y-9,17,Math.PI,Math.PI*2);ctx.fill();
+        // Вместо лица — голова рыбы.
+        const fishHead={sh:"round",c1:"#e6a84b",c2:"#fff0c2",cf:"#a65d25"};
+        drawFish(ctx,fishHead,x+2,y-7,.42,false,t*.004);
+        ctx.fillStyle="#fff";ctx.font="bold 11px sans-serif";ctx.fillText("🎅",x+2,y-31);
+        ctx.restore();
+        if(p>=.52&&!santaFlight.giftDropped){
+            santaFlight.giftDropped=true;
+            santaGift={x:Math.max(55,Math.min(625,x)),y:115,expires:now+3000};
+            $("st").textContent="🎁 ПОДАРОК САНТЫ! Нажми на него за 3 секунды!";
+        }
+        if(p>=1)santaFlight=null;
+    }
+    if(santaGift){
+        if(now>=santaGift.expires){santaGift=null;$("st").textContent="Подарок Санты улетел!";}
+        else{
+            const g=santaGift,remaining=Math.max(0,(g.expires-now)/3000);
+            ctx.save();ctx.shadowColor="#ffe082";ctx.shadowBlur=18;
+            ctx.fillStyle="#d32f2f";ctx.fillRect(g.x-15,g.y-13,30,27);
+            ctx.fillStyle="#ffd54f";ctx.fillRect(g.x-4,g.y-13,8,27);ctx.fillRect(g.x-15,g.y-3,30,7);
+            ctx.fillStyle="#ffecb3";ctx.font="bold 20px sans-serif";ctx.textAlign="center";ctx.fillText("🎀",g.x,g.y-19);
+            ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(g.x,g.y,24,0,Math.PI*2*remaining);ctx.stroke();
+            ctx.restore();
+        }
+    }
+}
+function chooseGiftFish(){
+    const tierWeights=[{tier:1,w:4},{tier:2,w:8},{tier:3,w:14},{tier:4,w:20},{tier:5,w:22},{tier:6,w:20},{tier:7,w:12}];
+    const total=tierWeights.reduce((a,b)=>a+b.w,0);let roll=Math.random()*total,tier=7;
+    for(const item of tierWeights){if(roll<item.w){tier=item.tier;break}roll-=item.w;}
+    const pool=FISH.filter(f=>f.tier===tier);
+    return pool[Math.floor(Math.random()*pool.length)]||FISH[FISH.length-1];
+}
+function collectSantaGift(){
+    if(!santaGift)return;
+    const fish=chooseGiftFish();
+    const w=+(fish.minW+Math.random()*(fish.maxW-fish.minW)).toFixed(2);
+    const rarityBase={1:120,2:450,3:1800,4:9000,5:24000,6:52000,7:100000};
+    const base= Math.round((rarityBase[fish.tier]||120)*(1+0.004*(w/Math.max(.1,fish.maxW))));
+    const price=Math.round(base*(activeLocation==="lake"?2:1));
+    cCnt++;tW=+(tW+w).toFixed(2);
+    if(!disc[fish.id])disc[fish.id]={cnt:0,best:0};
+    disc[fish.id].cnt++;if(w>disc[fish.id].best)disc[fish.id].best=w;
+    inv.push({uid:uid++,fid:fish.id,w,pr:price});
+    santaGift=null;playSnd("catch");saveGame();updUI();
+    $("st").textContent=`🎁 Подарок Санты! Выпала ${fish.name} (${fish.rar}), ${w} кг! Она уже в садке.`;
 }
 
 function drawLightning(t){
@@ -815,6 +906,7 @@ function loop(now){
 
     drawLightning(t);
     drawRadioactiveRain(t);
+    drawSantaEvent(t);
 
     for(let i=rips.length-1;i>=0;i--){
         const p=rips[i];p.r+=.45;p.a-=.014;if(p.a<=0){rips.splice(i,1);continue}
