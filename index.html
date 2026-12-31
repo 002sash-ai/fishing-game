@@ -32,7 +32,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .b-bag{background:rgba(255,193,7,.18);border:1px solid rgba(255,193,7,.45);color:#ffd54f}
 .b-shop{background:rgba(102,187,106,.2);border:1px solid rgba(102,187,106,.45);color:#a5d6a7}
 .b-cat{background:rgba(255,255,255,.12);color:#fff}
-.r-common{color:#e0e0e0}.r-uncommon{color:#81c784}.r-rare{color:#64b5f6}.r-epic{color:#ce93d8}.r-legendary{color:#ffd54f}.r-mythic{color:#ff80ab;text-shadow:0 0 8px rgba(255,128,171,.55)}
+.r-common{color:#e0e0e0}.r-uncommon{color:#81c784}.r-rare{color:#64b5f6}.r-epic{color:#ce93d8}.r-legendary{color:#ffd54f}.r-mythic{color:#ff80ab;text-shadow:0 0 8px rgba(255,128,171,.55)}.r-ultra{background:linear-gradient(90deg,#ff4d4d,#ffb84d,#fff34d,#4dff88,#4dd8ff,#8c6bff,#ff5ce1);background-size:250% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:0 0 10px rgba(140,107,255,.35);animation:ultraRainbow 2.4s linear infinite}@keyframes ultraRainbow{to{background-position:250% 0}}
 .mb{position:fixed;inset:0;background:rgba(0,0,0,.76);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
 .mb.open{display:flex}
 .modal{background:#132238;border:2px solid #64b5f6;border-radius:16px;width:100%;max-width:560px;padding:20px;max-height:85vh;display:flex;flex-direction:column}
@@ -95,7 +95,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <header>
         <h1>🎣 2D Рыбалка со Скилчеком</h1>
         <div class="stats-row">
-            <div class="player-tag" id="playerTag">👤 Игрок</div>
             <div class="stat" id="locationLbl">📍 Пруд</div>
             <div class="stat">Улов: <span id="cCnt">0</span> | <span id="tW">0.0</span> кг</div>
             <div class="stat">🎣 <span id="rodLbl">Базовая</span></div>
@@ -115,45 +114,25 @@ button:disabled{opacity:.55;cursor:not-allowed}
         <button class="b-main" id="actBtn">Забросить удочку (Пробел)</button>
         <button class="b-bag" id="bagBtn">🧺 Садок (<span id="bagCnt">0</span>)</button>
         <button class="b-shop" id="shopBtn">🏪 Удочки</button>
+        <button class="b-cat" id="baitBtn">🪱 Наживки</button>
         <button class="b-cat" id="locationsBtn">🗺️ Локации</button>
         <button class="b-cat" id="catBtn">📖 Каталог (<span id="catCnt">0/24</span>)</button>
     </div>
 
-    <section class="leaderboard" aria-label="Вымышленные таблицы лидеров">
-        <div class="lb-head">
-            <h2 class="lb-title">🏆 Таблицы лидеров</h2>
-            <span class="lb-live">● СИМУЛЯЦИЯ ОНЛАЙНА</span>
-        </div>
-        <div class="lb-tabs">
-            <button class="lb-tab active" id="lbRareBtn" type="button">💎 Самая редкая</button>
-            <button class="lb-tab" id="lbPriceBtn" type="button">💰 Самая дорогая</button>
-            <button class="lb-tab" id="lbWeightBtn" type="button">⚖️ Самая тяжёлая</button>
-        </div>
-        <div class="lb-meta" id="lbMeta">Новые вымышленные игроки каждые 30 секунд</div>
-        <div class="lb-list" id="lbList" aria-live="polite"></div>
-        <div class="lb-foot" id="lbFoot">Все участники и уловы вымышлены. Старые участники остаются в рейтинге, новые добавляются каждые 30 секунд.</div>
-    </section>
+
 </div>
 
 <div class="mb" id="catM"><div class="modal"><div class="mh"><h2>📖 Каталог (<span id="mCnt">0 из 24</span>)</h2><div style="display:flex;gap:8px;align-items:center"><button class="b-act b-rst" onclick="resetSave()">Сброс</button><button class="x-btn" onclick="closeM()">✕</button></div></div><div class="list" id="fList"></div></div></div>
 <div class="mb" id="bagM"><div class="modal"><div class="mh"><h2>🧺 Садок — Продажа</h2><button class="x-btn" onclick="closeM()">✕</button></div><div class="sum"><div>В садке: <strong id="bTot">0</strong><br>Цена: <strong style="color:#ffd54f" id="bVal">0 💰</strong></div><button class="b-act b-all" id="sellAllBtn" disabled>Продать всё</button></div><div class="list" id="bList"></div></div></div>
 <div class="mb" id="shopM"><div class="modal"><div class="mh"><h2>🏪 Магазин удочек</h2><button class="x-btn" onclick="closeM()">✕</button></div><div class="sum"><div>Ваш баланс: <strong style="color:#ffd54f" id="sCoins">0 💰</strong></div><div style="font-size:.82rem;color:#b0bec5">Увеличивают зону и шанс редких рыб</div></div><div class="list" id="sList"></div></div></div>
 <div class="mb" id="locationsM"><div class="modal"><div class="mh"><h2>🗺️ Локации</h2><button class="x-btn" onclick="closeM()">✕</button></div><div class="list" id="locationsList"></div></div></div>
+<div class="mb" id="baitM"><div class="modal"><div class="mh"><h2>🪱 Магазин наживок</h2><button class="x-btn" onclick="closeM()">✕</button></div><div class="sum"><div>Баланс: <strong id="baitCoins">0 💰</strong><br>Текущая наживка: <strong id="baitCurrent">×1,0</strong></div><div style="font-size:.82rem;color:#b0bec5">Повышает шанс редкой рыбы</div></div><div class="list" id="baitList"></div></div></div>
 
 
-<div class="name-overlay" id="nameOverlay">
-  <div class="name-dialog">
-    <h2>🎣 Добро пожаловать!</h2>
-    <p>Как тебя будут видеть другие участники таблицы лидеров?</p>
-    <input class="name-input" id="playerNameInput" type="text" maxlength="18" autocomplete="nickname" placeholder="Введи своё имя">
-    <button class="name-submit" id="savePlayerNameBtn" type="button">Начать рыбалку!</button>
-  </div>
-</div>
+
 
 <script>
 const SAVE_KEY="fishing_skillcheck_save_v1";
-const PLAYER_NAME_KEY="fishing_skillcheck_player_name_v1";
-let playerName=localStorage.getItem(PLAYER_NAME_KEY)||"";
 let activeLocation="pond",lakeOwned=false;
 
 let actx=null,muted=false;
@@ -208,10 +187,11 @@ const RODS=[
     {id:3,name:"Спортивный спиннинг",price:9000,zoneBonus:12,luck:2.4,color:"#ce93d8",c2:"#4a148c",grip:"#1a1a2e",reel:"#e040fb",ring:"#ea80fc",st:"sport",desc:"+12% к зелёной зоне | x2.4 шанс редких рыб"},
     {id:4,name:"Мастерская удочка",price:15000,zoneBonus:16,luck:3.2,color:"#ff7043",c2:"#bf360c",grip:"#3e2723",reel:"#ffab40",ring:"#ffd180",st:"master",desc:"+16% к зелёной зоне | x3.2 шанс редких рыб"},
     {id:5,name:"Золотая удочка удачи",price:30000,zoneBonus:22,luck:4.5,color:"#ffd54f",c2:"#ff8f00",grip:"#4a148c",reel:"#fff59d",ring:"#ffffff",st:"gold",desc:"+22% к зелёной зоне | повышенный шанс редких рыб"},
-    {id:6,name:"Озёрный карбон",price:250000,zoneBonus:26,luck:5.2,color:"#26c6da",c2:"#006064",grip:"#263238",reel:"#80deea",ring:"#e0f7fa",st:"lake1",lakeOnly:true,desc:"+26% к зелёной зоне | улучшенный шанс редких рыб (только озеро)"},
-    {id:7,name:"Глубинный спиннинг",price:500000,zoneBonus:31,luck:6.2,color:"#7e57c2",c2:"#311b92",grip:"#212121",reel:"#b39ddb",ring:"#ede7f6",st:"lake2",lakeOnly:true,desc:"+31% к зелёной зоне | высокий шанс редких рыб (только озеро)"},
-    {id:8,name:"Удочка Левиафан",price:1000000,zoneBonus:36,luck:7.5,color:"#ff8f00",c2:"#4e342e",grip:"#3e2723",reel:"#ffca28",ring:"#fff8e1",st:"lake3",lakeOnly:true,desc:"+36% к зелёной зоне | лучший шанс редких рыб (только озеро)"}
+    {id:6,name:"Озёрный карбон",price:3500000,zoneBonus:26,luck:5.2,color:"#26c6da",c2:"#006064",grip:"#263238",reel:"#80deea",ring:"#e0f7fa",st:"lake1",lakeOnly:true,desc:"+26% к зелёной зоне | улучшенный шанс редких рыб (только озеро)"},
+    {id:7,name:"Глубинный спиннинг",price:5500000,zoneBonus:31,luck:6.2,color:"#7e57c2",c2:"#311b92",grip:"#212121",reel:"#b39ddb",ring:"#ede7f6",st:"lake2",lakeOnly:true,desc:"+31% к зелёной зоне | высокий шанс редких рыб (только озеро)"},
+    {id:8,name:"Удочка Левиафан",price:10000000,zoneBonus:36,luck:7.5,color:"#ff8f00",c2:"#4e342e",grip:"#3e2723",reel:"#ffca28",ring:"#fff8e1",st:"lake3",lakeOnly:true,desc:"+36% к зелёной зоне | лучший шанс редких рыб (только озеро)"}
 ];
+const BAITS=[{mult:1.1,price:1000000,name:"Сияющий червь"},{mult:1.2,price:2500000,name:"Магическая личинка"},{mult:1.3,price:5000000,name:"Золотая икра"},{mult:1.4,price:10000000,name:"Кристальная наживка"},{mult:1.5,price:20000000,name:"Наживка Левиафана"}];
 
 // Детализированная отрисовка удочки от точки (x0,y0) до кончика (x1,y1) с прогибом
 function drawRod(c,r,x0,y0,x1,y1,bend=0,isPreview=false){
@@ -323,14 +303,14 @@ const LAKE_FISH=[
     {id:111,name:"Угорь",rar:"Легендарная",rc:"r-legendary",tier:5,minW:.5,maxW:8,ch:1,bp:900,pk:850,zw:12,sp:.9,sh:"eel",c1:"#3f5546",c2:"#a8b28a",cf:"#263b31",st:1,sc:1.2},
     {id:112,name:"Вьюн",rar:"Мифическая",rc:"r-mythic",tier:6,minW:.03,maxW:.22,ch:.5,bp:1800,pk:3200,zw:10,sp:.94,sh:"torpedo",c1:"#78694d",c2:"#d6c49a",cf:"#51452f",st:1,sc:.75},
     {id:113,name:"Форель",rar:"Мифическая",rc:"r-mythic",tier:6,minW:.4,maxW:7,ch:.5,bp:2100,pk:1100,zw:10,sp:.94,sh:"torpedo",c1:"#557c67",c2:"#e4d8c0",cf:"#d46c63",st:0,sc:1.15},
-    {id:114,name:"Белуга",rar:"Ультра легендарная",rc:"r-mythic",tier:7,minW:20,maxW:120,ch:.01,bp:12000,pk:1800,zw:7,sp:1.02,sh:"plump",c1:"#9ba7a7",c2:"#e8e5d8",cf:"#65777a",st:1,sc:1.8}
+    {id:114,name:"Белуга",rar:"Ультра легендарная",rc:"r-ultra",tier:7,minW:20,maxW:120,ch:.01,bp:12000,pk:1800,zw:7,sp:1.02,sh:"plump",c1:"#9ba7a7",c2:"#e8e5d8",cf:"#65777a",st:1,sc:1.8}
 ];
 const FISH=[...POND_FISH,...LAKE_FISH];
 
 function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
     c.save();c.translate(x,y);c.scale(sc,sc);
     const sf="#0b1524",ss="rgba(144,202,249,.38)";
-    const b1=sil?sf:f.c1,b2=sil?sf:f.c2,cf=sil?sf:f.cf;
+    const b1=sil?sf:f.c1,b2=sil?sf:f.c2,cf=sil?sf:(f.id===114?"#8c6bff":f.cf);
     const dims={round:[42,22],plump:[46,20],bighead:[54,21],torpedo:[58,16],pike:[62,13],sleek:[45,15],rotan:[44,19],ruffe:[42,17],goldfish:[38,21],koi:[56,19],eel:[78,9]};
     const [L,H]=dims[f.sh]||[46,18];
 
@@ -364,7 +344,9 @@ function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
     else{c.ellipse(0,0,L*.92,H,0,0,Math.PI*2)}
     c.closePath();
     if(!sil){
-        const g=c.createLinearGradient(0,-H,0,H);g.addColorStop(0,b1);g.addColorStop(.55,b1);g.addColorStop(1,b2);
+        const g=c.createLinearGradient(-L,-H,L,H);
+        if(f.id===114){g.addColorStop(0,"#ff4d4d");g.addColorStop(.18,"#ffb84d");g.addColorStop(.36,"#fff34d");g.addColorStop(.54,"#4dff88");g.addColorStop(.72,"#4dd8ff");g.addColorStop(.88,"#8c6bff");g.addColorStop(1,"#ff5ce1");}
+        else{g.addColorStop(0,b1);g.addColorStop(.55,b1);g.addColorStop(1,b2);}
         c.fillStyle=g;c.fill();
         c.strokeStyle="rgba(255,255,255,.3)";c.lineWidth=1.6;
         c.beginPath();c.ellipse(0,-H*.45,L*.65,H*.25,0,Math.PI*1.1,Math.PI*1.9);c.stroke();
@@ -434,6 +416,7 @@ function makePrev(f,sil){
 
 let state="IDLE",cCnt=0,tW=0,coins=0,disc={},inv=[],uid=1;
 let ownedRods=[0],eqRodId=0;
+let ownedBaits=[],eqBait=1.0;
 let curFish=null,show=null,cPos=0,cDir=1,zStart=40,zWidth=25,cSpd=.5;
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 cv.addEventListener("click",e=>{
@@ -463,38 +446,6 @@ const bgFish=[
 const clouds=[{x:90,y:38,s:.8,v:.12},{x:340,y:26,s:1.05,v:.08},{x:520,y:48,s:.7,v:.15}];
 
 const $=id=>document.getElementById(id);
-
-function cleanPlayerName(value){
-    return String(value||"").replace(/[<>]/g,"").trim().replace(/\s+/g," ").slice(0,18);
-}
-function refreshPlayerName(){
-    $("playerTag").textContent="👤 "+playerName;
-    $("playerTag").title="Имя игрока: "+playerName+" (нажми, чтобы изменить)";
-}
-function openNameDialog(){
-    $("playerNameInput").value=playerName;
-    $("nameOverlay").classList.add("open");
-    setTimeout(()=>$("playerNameInput").focus(),50);
-}
-function savePlayerName(){
-    const next=cleanPlayerName($("playerNameInput").value);
-    if(!next){
-        $("playerNameInput").placeholder="Имя не может быть пустым";
-        $("playerNameInput").focus();
-        return;
-    }
-    playerName=next;
-    localStorage.setItem(PLAYER_NAME_KEY,playerName);
-    refreshPlayerName();
-    $("nameOverlay").classList.remove("open");
-    renderLeaderboard();
-}
-$("savePlayerNameBtn").addEventListener("click",savePlayerName);
-$("playerNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")savePlayerName();});
-$("playerTag").addEventListener("click",openNameDialog);
-refreshPlayerName();
-if(!playerName)openNameDialog();
-
 
 function spawnSplash(x,y,count=10,big=false){
     rips.push({x,y,r:3,a:1});
@@ -554,7 +505,7 @@ function startSantaEvent(now){
 function checkSantaEvent(now){
     if(now>=santaNextCheck){
         santaNextCheck=now+30000;
-        if(santaEventUntil<=now && Math.random()<0.01)startSantaEvent(now);
+        if(santaEventUntil<=now && Math.random()<0.05)startSantaEvent(now);
     }
     if(santaEventUntil>now && !santaFlight && now>=santaNextFlight){
         santaFlight={start:now,duration:9000,giftDropped:false};
@@ -670,7 +621,7 @@ function drawLightning(t){
 }
 
 function saveGame(){
-    try{localStorage.setItem(SAVE_KEY,JSON.stringify({cCnt,tW,coins,disc,inv,uid,ownedRods,eqRodId,muted,lightningBonus,radioactiveFishRemaining,radioactiveCastsRemaining,mythicCasts,mythicPending,activeLocation,lakeOwned}))}catch(e){}
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify({cCnt,tW,coins,disc,inv,uid,ownedRods,eqRodId,ownedBaits,eqBait,muted,lightningBonus,radioactiveFishRemaining,radioactiveCastsRemaining,mythicCasts,mythicPending,activeLocation,lakeOwned}))}catch(e){}
 }
 function loadGame(){
     try{
@@ -684,6 +635,8 @@ function loadGame(){
         if(typeof d.uid==="number")uid=d.uid;
         if(Array.isArray(d.ownedRods)&&d.ownedRods.length)ownedRods=d.ownedRods;
         if(typeof d.eqRodId==="number")eqRodId=d.eqRodId;
+        if(Array.isArray(d.ownedBaits))ownedBaits=d.ownedBaits.filter(v=>BAITS.some(b=>b.mult===v));
+        if(typeof d.eqBait==="number"&&(d.eqBait===1||BAITS.some(b=>b.mult===d.eqBait)))eqBait=d.eqBait;
         if(typeof d.muted==="boolean")muted=d.muted;
         if(typeof d.lightningBonus==="boolean")lightningBonus=d.lightningBonus;
         if(Number.isInteger(d.radioactiveFishRemaining))radioactiveFishRemaining=Math.max(0,Math.min(5,d.radioactiveFishRemaining));
@@ -699,7 +652,7 @@ function resetSave(){
     if(!confirm("Сбросить весь прогресс (монеты, удочки, садок и каталог)?"))return;
     localStorage.removeItem(SAVE_KEY);
     cCnt=0;tW=0;coins=0;disc={};inv=[];uid=1;ownedRods=[0];eqRodId=0;
-    lightningBonus=false;lightningFx=null;radioactiveFishRemaining=0;radioactiveCastsRemaining=0;mythicCasts=0;mythicPending=false;activeLocation="pond";lakeOwned=false;
+    lightningBonus=false;lightningFx=null;radioactiveFishRemaining=0;radioactiveCastsRemaining=0;mythicCasts=0;mythicPending=false;activeLocation="pond";lakeOwned=false;ownedBaits=[];eqBait=1.0;
     updUI();renderCat();closeM();$("st").textContent="Прогресс сброшен.";
 }
 
@@ -708,7 +661,7 @@ function getLocationFish(){return activeLocation==="lake"?LAKE_FISH:POND_FISH}
 function getEffectiveWeights(){
     const luck=getRod().luck;
     const luckBoost=Math.min(1.6,1+(luck-1)*0.12);
-    return getLocationFish().map(f=>({fish:f,weight:f.ch*Math.pow(luckBoost,Math.max(0,f.tier-1)/3)}));
+    return getLocationFish().map(f=>({fish:f,weight:f.ch*Math.pow(luckBoost*eqBait,Math.max(0,f.tier-1)/3)}));
 }
 function pickFish(){
     const list=getEffectiveWeights(),tot=list.reduce((s,x)=>s+x.weight,0);
@@ -783,7 +736,6 @@ function checkSC(){
         if(!disc[curFish.id])disc[curFish.id]={cnt:0,best:0};
         disc[curFish.id].cnt++;if(w>disc[curFish.id].best)disc[curFish.id].best=w;
         inv.push({uid:uid++,fid:curFish.id,w,pr});
-        if(typeof updatePlayerLeaderboard==="function")updatePlayerLeaderboard(curFish,w,pr,doubled);
         show={f:curFish,w,pr,radioactive,t0:performance.now(),sx:bx,sy:by};
         saveGame();updUI();
         $("st").textContent=radioactive
@@ -807,6 +759,7 @@ function checkSC(){
 
 function updUI(){
     $("locationLbl").textContent=activeLocation==="lake"?"📍 Озеро":"📍 Пруд";
+    $("baitCurrent").textContent="×"+eqBait.toFixed(1).replace(".",",");
     $("cCnt").textContent=cCnt;$("tW").textContent=tW.toFixed(1);
     $("coinsEl").textContent=coins.toLocaleString("ru-RU");$("bagCnt").textContent=inv.length;
     $("rodLbl").textContent=getRod().name.replace(" удочка","").replace(" спиннинг","");
@@ -1069,8 +1022,26 @@ function renderShop(){
     });
 }
 
-function closeM(){$("catM").classList.remove("open");$("bagM").classList.remove("open");$("shopM").classList.remove("open");$("locationsM").classList.remove("open")}
-function anyOpen(){return $("catM").classList.contains("open")||$("bagM").classList.contains("open")||$("shopM").classList.contains("open")||$("locationsM").classList.contains("open")}
+function renderBaits(){
+    $("baitCoins").textContent=coins.toLocaleString("ru-RU")+" 💰";
+    $("baitCurrent").textContent="×"+eqBait.toFixed(1).replace(".",",");
+    const list=$("baitList");list.innerHTML="";
+    BAITS.forEach(b=>{
+        const owned=ownedBaits.includes(b.mult),equipped=eqBait===b.mult;
+        const card=document.createElement("div");card.className="card"+(equipped?" equipped":"")+(owned?"":" locked");
+        const pv=document.createElement("div");pv.className="prev";pv.textContent="🪱";pv.style.fontSize="2rem";
+        const dt=document.createElement("div");dt.className="det";
+        dt.innerHTML=`<div class="fn">${b.name} — ×${b.mult.toFixed(1).replace(".",",")}</div><div class="fm">Увеличивает шанс редкой рыбы. Цена: ${b.price.toLocaleString("ru-RU")} 💰</div>`;
+        const btn=document.createElement("button");btn.className="b-act";
+        if(equipped){btn.className+=" b-eq";btn.textContent="Выбрана";btn.disabled=true}
+        else if(owned){btn.className+=" b-buy";btn.textContent="Выбрать";btn.onclick=()=>{eqBait=b.mult;saveGame();updUI();renderBaits();$("st").textContent="Выбрана наживка ×"+b.mult.toFixed(1).replace(".",",")}}
+        else{btn.className+=" b-buy";btn.textContent="Купить";btn.disabled=coins<b.price;btn.onclick=()=>{if(coins<b.price)return;coins-=b.price;ownedBaits.push(b.mult);eqBait=b.mult;playSnd("catch");saveGame();updUI();renderBaits();$("st").textContent="Куплена наживка: "+b.name+"!"}}
+        card.append(pv,dt,btn);list.appendChild(card);
+    });
+}
+
+function closeM(){$("catM").classList.remove("open");$("bagM").classList.remove("open");$("shopM").classList.remove("open");$("locationsM").classList.remove("open");$("baitM").classList.remove("open")}
+function anyOpen(){return ["catM","bagM","shopM","locationsM","baitM"].some(id=>$(id).classList.contains("open"))}
 function act(){if(!anyOpen()){if(state==="IDLE")cast();else if(state==="BITE")checkSC()}}
 
 $("sndBtn").onclick=()=>{muted=!muted;saveGame();updUI()};
@@ -1079,8 +1050,9 @@ $("catBtn").onclick=()=>{renderCat();$("catM").classList.add("open")};
 $("bagBtn").onclick=()=>{renderBag();$("bagM").classList.add("open")};
 $("shopBtn").onclick=()=>{renderShop();$("shopM").classList.add("open")};
 $("locationsBtn").onclick=()=>{renderLocations();$("locationsM").classList.add("open")};
+$("baitBtn").onclick=()=>{renderBaits();$("baitM").classList.add("open")};
 $("sellAllBtn").onclick=()=>{if(inv.length){const v=inv.reduce((s,x)=>s+x.pr,0);coins+=v;inv=[];playSnd("coin");saveGame();updUI();renderBag();$("st").textContent=`Весь улов продан за ${v.toLocaleString("ru-RU")} монет!`}};
-["catM","bagM","shopM","locationsM"].forEach(id=>$(id).onclick=e=>{if(e.target.id===id)closeM()});
+["catM","bagM","shopM","locationsM","baitM"].forEach(id=>$(id).onclick=e=>{if(e.target.id===id)closeM()});
 window.onkeydown=e=>{if(e.code==="Space"){e.preventDefault();act()}else if(e.code==="Escape")closeM()};
 
 loadGame();
