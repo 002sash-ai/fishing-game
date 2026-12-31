@@ -442,7 +442,7 @@ let castAnim=null,rodSwing=0;
 let rips=[],splashes=[],bubbles=[];
 // Бонус молнии действует до первой успешно пойманной рыбы.
 let lightningBonus=false,lightningFx=null;
-let radioactiveFishRemaining=0;
+let radioactiveFishRemaining=0,radioactiveCastsRemaining=0;
 let mythicCasts=0,mythicPending=false;
 const bgFish=[
     {x:180,y:250,vx:.35,sz:.32,c:"rgba(10,30,60,.35)"},
@@ -507,13 +507,14 @@ function triggerLightning(){
 }
 
 function triggerRadioactiveRain(){
-    if(radioactiveFishRemaining>0||Math.random()>=0.05)return;
+    if(radioactiveFishRemaining>0||radioactiveCastsRemaining>0||Math.random()>=0.05)return;
     radioactiveFishRemaining=5;
+    radioactiveCastsRemaining=5;
     $("st").textContent="☢️ РАДИОАКТИВНЫЙ ДОЖДЬ! Следующие 5 пойманных рыб стоят ×1,5!";
     saveGame();
 }
 function drawRadioactiveRain(t){
-    if(radioactiveFishRemaining<=0)return;
+    if(radioactiveCastsRemaining<=0)return;
     ctx.save();ctx.strokeStyle="rgba(151,255,90,.62)";ctx.lineWidth=1.5;
     for(let i=0;i<42;i++){
         const x=(i*83+t*.19)%680,y=(i*47+t*.42)%340;
@@ -578,7 +579,7 @@ function drawLightning(t){
 }
 
 function saveGame(){
-    try{localStorage.setItem(SAVE_KEY,JSON.stringify({cCnt,tW,coins,disc,inv,uid,ownedRods,eqRodId,muted,lightningBonus,radioactiveFishRemaining,mythicCasts,mythicPending,activeLocation,lakeOwned}))}catch(e){}
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify({cCnt,tW,coins,disc,inv,uid,ownedRods,eqRodId,muted,lightningBonus,radioactiveFishRemaining,radioactiveCastsRemaining,mythicCasts,mythicPending,activeLocation,lakeOwned}))}catch(e){}
 }
 function loadGame(){
     try{
@@ -595,6 +596,7 @@ function loadGame(){
         if(typeof d.muted==="boolean")muted=d.muted;
         if(typeof d.lightningBonus==="boolean")lightningBonus=d.lightningBonus;
         if(Number.isInteger(d.radioactiveFishRemaining))radioactiveFishRemaining=Math.max(0,Math.min(5,d.radioactiveFishRemaining));
+        if(Number.isInteger(d.radioactiveCastsRemaining))radioactiveCastsRemaining=Math.max(0,Math.min(5,d.radioactiveCastsRemaining));
         if(Number.isInteger(d.mythicCasts)&&d.mythicCasts>=0)mythicCasts=d.mythicCasts;
         if(typeof d.mythicPending==="boolean")mythicPending=d.mythicPending;
         if(d.activeLocation==="pond"||d.activeLocation==="lake")activeLocation=d.activeLocation;
@@ -606,7 +608,7 @@ function resetSave(){
     if(!confirm("Сбросить весь прогресс (монеты, удочки, садок и каталог)?"))return;
     localStorage.removeItem(SAVE_KEY);
     cCnt=0;tW=0;coins=0;disc={};inv=[];uid=1;ownedRods=[0];eqRodId=0;
-    lightningBonus=false;lightningFx=null;radioactiveFishRemaining=0;mythicCasts=0;mythicPending=false;activeLocation="pond";lakeOwned=false;
+    lightningBonus=false;lightningFx=null;radioactiveFishRemaining=0;radioactiveCastsRemaining=0;mythicCasts=0;mythicPending=false;activeLocation="pond";lakeOwned=false;
     updUI();renderCat();closeM();$("st").textContent="Прогресс сброшен.";
 }
 
@@ -707,6 +709,8 @@ function checkSC(){
             ?"Сорвалась! Бонус молнии ×2 сохранён для следующей рыбы."
             :"Сорвалась! Нажато мимо зелёной зоны.";
     }
+    if(radioactiveCastsRemaining>0)radioactiveCastsRemaining--;
+    saveGame();
     state="IDLE";$("actBtn").textContent="Забросить удочку (Пробел)";$("actBtn").disabled=false;
 }
 
