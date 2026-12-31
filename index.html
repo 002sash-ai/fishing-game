@@ -659,9 +659,11 @@ function bite(){
     $("st").textContent=curFish.id===10
         ?"✨ МИФИК КЛЮЁТ! Карп кои! Подсекайте на ПРОБЕЛ!"
         :curFish.id===114?"🌟 УЛЬТРА-ЛЕГЕНДАРНАЯ БЕЛУГА КЛЮЁТ! Подсекайте на ПРОБЕЛ!"
-        :lightningBonus
-            ?"⚡ БОНУС ×2 АКТИВЕН! КЛЮЁТ! Подсекайте на ПРОБЕЛ!"
-            :"КЛЮЁТ! Подсекайте на ПРОБЕЛ!";
+        :radioactiveFishRemaining>0
+            ?"☢️ РАДИОАКТИВНЫЙ ДОЖДЬ! ×1,5 на следующую рыбу! Подсекайте!"
+            :lightningBonus
+                ?"⚡ БОНУС ×2 АКТИВЕН! КЛЮЁТ! Подсекайте на ПРОБЕЛ!"
+                :"КЛЮЁТ! Подсекайте на ПРОБЕЛ!";
     $("actBtn").textContent="ПОДСЕЧЬ! (Пробел)";$("actBtn").disabled=false;
 }
 
@@ -902,7 +904,7 @@ function renderCat(){
         const pv=document.createElement("div");pv.className="prev";pv.appendChild(makePrev(f,!ok));
         const dt=document.createElement("div");dt.className="det";
         dt.innerHTML=ok
-            ?`<div class="fn ${f.rc}">${f.name}</div><div class="fm">${f.rar} | Шанс сейчас: ${curChance}% | Поймано: ${d.cnt} | Рекорд: ${d.best} кг</div><div class="fm">Цена: ${f.bp} 💰 + ${f.pk} 💰/кг</div>`
+            ?`<div class="fn ${f.rc}">${f.name}</div><div class="fm">${f.rar} | Шанс сейчас: ${curChance}% | Поймано: ${d.cnt} | Рекорд: ${d.best} кг</div><div class="fm">Базовая цена по редкости: ${{1:120,2:450,3:1800,4:9000,5:24000,6:52000,7:100000}[f.tier]||120} 💰 | вес даёт +0,4% максимум</div>`
             :`<div class="fn">Неизвестная рыба</div><div class="fm">Редкость: <span class="${f.rc}">${f.rar}</span> | Шанс сейчас: ${curChance}%</div>`;
         card.append(pv,dt);fl.appendChild(card);
     });
