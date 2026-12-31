@@ -207,7 +207,10 @@ const RODS=[
     {id:2,name:"Углепластиковая удочка",price:4000,zoneBonus:8,luck:1.8,color:"#29b6f6",c2:"#102027",grip:"#263238",reel:"#0288d1",ring:"#81d4fa",st:"carbon",desc:"+8% к зелёной зоне | x1.8 шанс редких рыб"},
     {id:3,name:"Спортивный спиннинг",price:9000,zoneBonus:12,luck:2.4,color:"#ce93d8",c2:"#4a148c",grip:"#1a1a2e",reel:"#e040fb",ring:"#ea80fc",st:"sport",desc:"+12% к зелёной зоне | x2.4 шанс редких рыб"},
     {id:4,name:"Мастерская удочка",price:15000,zoneBonus:16,luck:3.2,color:"#ff7043",c2:"#bf360c",grip:"#3e2723",reel:"#ffab40",ring:"#ffd180",st:"master",desc:"+16% к зелёной зоне | x3.2 шанс редких рыб"},
-    {id:5,name:"Золотая удочка удачи",price:30000,zoneBonus:22,luck:4.5,color:"#ffd54f",c2:"#ff8f00",grip:"#4a148c",reel:"#fff59d",ring:"#ffffff",st:"gold",desc:"+22% к зелёной зоне | x4.5 шанс редких рыб"}
+    {id:5,name:"Золотая удочка удачи",price:30000,zoneBonus:22,luck:4.5,color:"#ffd54f",c2:"#ff8f00",grip:"#4a148c",reel:"#fff59d",ring:"#ffffff",st:"gold",desc:"+22% к зелёной зоне | повышенный шанс редких рыб"},
+    {id:6,name:"Озёрный карбон",price:250000,zoneBonus:26,luck:5.2,color:"#26c6da",c2:"#006064",grip:"#263238",reel:"#80deea",ring:"#e0f7fa",st:"lake1",lakeOnly:true,desc:"+26% к зелёной зоне | улучшенный шанс редких рыб (только озеро)"},
+    {id:7,name:"Глубинный спиннинг",price:500000,zoneBonus:31,luck:6.2,color:"#7e57c2",c2:"#311b92",grip:"#212121",reel:"#b39ddb",ring:"#ede7f6",st:"lake2",lakeOnly:true,desc:"+31% к зелёной зоне | высокий шанс редких рыб (только озеро)"},
+    {id:8,name:"Удочка Левиафан",price:1000000,zoneBonus:36,luck:7.5,color:"#ff8f00",c2:"#4e342e",grip:"#3e2723",reel:"#ffca28",ring:"#fff8e1",st:"lake3",lakeOnly:true,desc:"+36% к зелёной зоне | лучший шанс редких рыб (только озеро)"}
 ];
 
 // Детализированная отрисовка удочки от точки (x0,y0) до кончика (x1,y1) с прогибом
@@ -317,7 +320,7 @@ const LAKE_FISH=[
     {id:108,name:"Байкальский омуль",rar:"Эпическая",rc:"r-epic",tier:4,minW:.4,maxW:3.5,ch:10,bp:190,pk:210,zw:16,sp:.8,sh:"torpedo",c1:"#8b9ba0",c2:"#e0e5df",cf:"#64777c",st:0,sc:1.02},
     {id:109,name:"Ряпушка",rar:"Эпическая",rc:"r-epic",tier:4,minW:.08,maxW:.35,ch:10,bp:160,pk:260,zw:15,sp:.82,sh:"sleek",c1:"#9caeb0",c2:"#eef4e9",cf:"#738c91",st:0,sc:.78},
     {id:110,name:"Голомянка",rar:"Легендарная",rc:"r-legendary",tier:5,minW:.04,maxW:.18,ch:1,bp:850,pk:2400,zw:12,sp:.9,sh:"sleek",c1:"#c6dce0",c2:"#fff6e8",cf:"#91b5c2",st:0,sc:.78},
-    {id:111,name:"Угорь",rar:"Легендарная",rc:"r-legendary",tier:5,minW:.5,maxW:8,ch:1,bp:900,pk:850,zw:12,sp:.9,sh:"torpedo",c1:"#3f5546",c2:"#a8b28a",cf:"#263b31",st:1,sc:1.2},
+    {id:111,name:"Угорь",rar:"Легендарная",rc:"r-legendary",tier:5,minW:.5,maxW:8,ch:1,bp:900,pk:850,zw:12,sp:.9,sh:"eel",c1:"#3f5546",c2:"#a8b28a",cf:"#263b31",st:1,sc:1.2},
     {id:112,name:"Вьюн",rar:"Мифическая",rc:"r-mythic",tier:6,minW:.03,maxW:.22,ch:.5,bp:1800,pk:3200,zw:10,sp:.94,sh:"torpedo",c1:"#78694d",c2:"#d6c49a",cf:"#51452f",st:1,sc:.75},
     {id:113,name:"Форель",rar:"Мифическая",rc:"r-mythic",tier:6,minW:.4,maxW:7,ch:.5,bp:2100,pk:1100,zw:10,sp:.94,sh:"torpedo",c1:"#557c67",c2:"#e4d8c0",cf:"#d46c63",st:0,sc:1.15},
     {id:114,name:"Белуга",rar:"Ультра легендарная",rc:"r-mythic",tier:7,minW:20,maxW:120,ch:.01,bp:12000,pk:1800,zw:7,sp:1.02,sh:"plump",c1:"#9ba7a7",c2:"#e8e5d8",cf:"#65777a",st:1,sc:1.8}
@@ -328,7 +331,7 @@ function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
     c.save();c.translate(x,y);c.scale(sc,sc);
     const sf="#0b1524",ss="rgba(144,202,249,.38)";
     const b1=sil?sf:f.c1,b2=sil?sf:f.c2,cf=sil?sf:f.cf;
-    const dims={round:[42,22],plump:[46,20],bighead:[54,21],torpedo:[58,16],pike:[62,13],sleek:[45,15],rotan:[44,19],ruffe:[42,17],goldfish:[38,21],koi:[56,19]};
+    const dims={round:[42,22],plump:[46,20],bighead:[54,21],torpedo:[58,16],pike:[62,13],sleek:[45,15],rotan:[44,19],ruffe:[42,17],goldfish:[38,21],koi:[56,19],eel:[78,9]};
     const [L,H]=dims[f.sh]||[46,18];
 
     c.save();c.translate(-L*.85,0);c.rotate(Math.sin(ang)*.22);
@@ -336,6 +339,7 @@ function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
     if(f.sh==="koi"){c.moveTo(0,0);c.lineTo(-20,-14);c.lineTo(-15,0);c.lineTo(-20,14)}
     else if(f.sh==="goldfish"){c.quadraticCurveTo(-18,-24,-35,-17);c.quadraticCurveTo(-24,-4,-37,4);c.quadraticCurveTo(-22,13,-30,24);c.quadraticCurveTo(-13,17,0,0)}
     else if(f.sh==="rotan"){c.quadraticCurveTo(-16,-14,-19,0);c.quadraticCurveTo(-16,14,0,0)}
+    else if(f.sh==="eel"){c.moveTo(0,0);c.bezierCurveTo(-12,-19,-27,18,-42,0);c.bezierCurveTo(-54,-15,-67,10,-78,0);c.lineTo(-72,7);c.bezierCurveTo(-58,17,-48,-8,-39,8);c.bezierCurveTo(-25,22,-11,-8,0,0)}
     else{c.lineTo(-19,-15);c.lineTo(-13,0);c.lineTo(-19,15)}
     c.closePath();c.fill();
     if(!sil){c.strokeStyle="rgba(255,255,255,.22)";c.lineWidth=1;c.beginPath();c.moveTo(-2,0);c.lineTo(-16,-10);c.moveTo(-2,0);c.lineTo(-16,10);c.stroke()}
@@ -356,6 +360,7 @@ function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
 
     c.beginPath();
     if(f.sh==="pike"){c.moveTo(L,2);c.quadraticCurveTo(L*.4,-H,-L*.9,-H*.55);c.lineTo(-L*.9,H*.55);c.quadraticCurveTo(L*.3,H,L,4)}
+    else if(f.sh==="eel"){c.moveTo(L,0);c.bezierCurveTo(L*.55,-H*1.6,-L*.35,H*1.5,-L,0);c.bezierCurveTo(-L*.35,-H*1.3,L*.55,H*1.3,L,0)}
     else{c.ellipse(0,0,L*.92,H,0,0,Math.PI*2)}
     c.closePath();
     if(!sil){
@@ -564,7 +569,8 @@ function getRod(){return RODS.find(r=>r.id===eqRodId)||RODS[0]}
 function getLocationFish(){return activeLocation==="lake"?LAKE_FISH:POND_FISH}
 function getEffectiveWeights(){
     const luck=getRod().luck;
-    return getLocationFish().map(f=>({fish:f,weight:f.tier<=2?f.ch:f.ch*luck}));
+    const luckBoost=Math.min(1.6,1+(luck-1)*0.12);
+    return getLocationFish().map(f=>({fish:f,weight:f.ch*Math.pow(luckBoost,Math.max(0,f.tier-1)/3)}));
 }
 function pickFish(){
     const list=getEffectiveWeights(),tot=list.reduce((s,x)=>s+x.weight,0);
@@ -607,6 +613,7 @@ function bite(){
     $("scBox").classList.add("active");
     $("st").textContent=curFish.id===10
         ?"✨ МИФИК КЛЮЁТ! Карп кои! Подсекайте на ПРОБЕЛ!"
+        :curFish.id===114?"🌟 УЛЬТРА-ЛЕГЕНДАРНАЯ БЕЛУГА КЛЮЁТ! Подсекайте на ПРОБЕЛ!"
         :lightningBonus
             ?"⚡ БОНУС ×2 АКТИВЕН! КЛЮЁТ! Подсекайте на ПРОБЕЛ!"
             :"КЛЮЁТ! Подсекайте на ПРОБЕЛ!";
@@ -657,7 +664,9 @@ function updUI(){
     $("rodLbl").textContent=getRod().name.replace(" удочка","").replace(" спиннинг","");
     $("sndBtn").textContent=muted?"🔇":"🔊";
     const u=Object.keys(disc).length;
-    $("catCnt").textContent=`${u}/${FISH.length}`;$("mCnt").textContent=`${u} из ${FISH.length}`;
+    const locationFish=getLocationFish();
+    const foundHere=locationFish.filter(f=>disc[f.id]).length;
+    $("catCnt").textContent=`${foundHere}/${locationFish.length}`;$("mCnt").textContent=`${foundHere} из ${locationFish.length}`;
 }
 
 function loop(now){
@@ -831,11 +840,10 @@ function loop(now){
 function renderCat(){
     const fl=$("fList");fl.innerHTML="";
     const eff=getEffectiveWeights(),totW=eff.reduce((s,x)=>s+x.weight,0);
-    FISH.forEach(f=>{
+    getLocationFish().forEach(f=>{
         const d=disc[f.id],ok=Boolean(d);
-        const active= getLocationFish().some(x=>x.id===f.id);
         const weightItem=eff.find(x=>x.fish.id===f.id);
-        const curChance=active?((weightItem.weight/totW)*100).toFixed(2):"—";
+        const curChance=((weightItem.weight/totW)*100).toFixed(2);
         const card=document.createElement("div");card.className="card"+(ok?"":" locked");
         const pv=document.createElement("div");pv.className="prev";pv.appendChild(makePrev(f,!ok));
         const dt=document.createElement("div");dt.className="det";
@@ -890,7 +898,7 @@ function renderLocations(){
 function renderShop(){
     $("sCoins").textContent=coins.toLocaleString("ru-RU")+" 💰";
     const sl=$("sList");sl.innerHTML="";
-    RODS.forEach(r=>{
+    RODS.filter(r=>!r.lakeOnly||activeLocation==="lake").forEach(r=>{
         const owned=ownedRods.includes(r.id),eq=eqRodId===r.id;
         const card=document.createElement("div");card.className="card"+(eq?" equipped":"");
         const pv=document.createElement("div");pv.className="prev";
@@ -903,7 +911,7 @@ function renderShop(){
         else{
             btn.className+=" b-buy";btn.textContent=`Купить (${r.price.toLocaleString("ru-RU")} 💰)`;
             btn.disabled=coins<r.price;
-            btn.onclick=()=>{if(coins>=r.price){coins-=r.price;ownedRods.push(r.id);eqRodId=r.id;playSnd("catch");saveGame();updUI();renderShop();$("st").textContent=`Куплена: ${r.name}!`}};
+            btn.onclick=()=>{if(r.lakeOnly&&activeLocation!=="lake")return;if(coins>=r.price){coins-=r.price;ownedRods.push(r.id);eqRodId=r.id;playSnd("catch");saveGame();updUI();renderShop();$("st").textContent=`Куплена: ${r.name}!`}};
         }
         card.append(pv,dt,btn);sl.appendChild(card);
     });
