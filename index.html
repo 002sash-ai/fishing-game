@@ -697,7 +697,8 @@ function cast(){
     if(mythicCasts>=1000)mythicPending=true;
     saveGame();
     const tx=330+Math.random()*220,ty=185+Math.random()*55;
-    castAnim={t0:performance.now(),dur:480,tx,ty};
+    castAnim={t0:performance.now(),dur:1000,tx,ty};
+    rodSwing=1;
     rodSwing=1;
     playSnd("cast");
     $("st").textContent="Забрасываем удочку...";
@@ -881,13 +882,17 @@ function loop(now){
 
     // Детализированная удочка в руках рыбака
     rodSwing*=.88;
-    const bend=state==="BITE"?Math.sin(wt*18)*8+16:4;
+    const castProgress=state==="CASTING"&&castAnim?Math.max(0,Math.min(1,(performance.now()-castAnim.t0)/castAnim.dur)):0;
+    const castLift=castProgress>0?Math.sin(castProgress*Math.PI)*18:0;
+    const castReach=castProgress>0?Math.sin(castProgress*Math.PI/2)*25:0;
+    const bend=state==="BITE"?Math.sin(wt*18)*8+16:state==="CASTING"?4+castProgress*10:4;
     const x0=132,y0=143+bob;
-    const rx=226-rodSwing*42,ry=78-rodSwing*34+Math.sin(wt)*2+(state==="BITE"?bend*.5:0);
+    const rx=226-rodSwing*42-castReach,ry=78-rodSwing*34+Math.sin(wt)*2+(state==="BITE"?bend*.5:0)-castLift;
     drawRod(ctx,getRod(),x0,y0,rx,ry,bend,false);
 
-    // Рука рыбака поверх рукоятки
-    ctx.fillStyle="#f4a261";ctx.beginPath();ctx.arc(141,137+bob,3.5,0,Math.PI*2);ctx.fill();
+    // Рука и корпус двигаются вместе с замахом и забросом.
+    ctx.fillStyle=skin.trim;ctx.beginPath();ctx.arc(141+castReach*.12,137+bob-castLift*.18,3.5,0,Math.PI*2);ctx.fill();
+    if(castProgress>0){ctx.strokeStyle=skin.trim;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(138,133+bob);ctx.lineTo(143+castReach*.15,139+bob-castLift*.2);ctx.stroke();}
 
     drawLightning(t);
     drawRadioactiveRain(t);
