@@ -160,7 +160,7 @@ const RODS=[
     {id:8,name:"Удочка Левиафан",price:10000000,zoneBonus:36,luck:7.5,color:"#ff8f00",c2:"#4e342e",grip:"#3e2723",reel:"#ffca28",ring:"#fff8e1",st:"lake3",lakeOnly:true,desc:"+36% к зелёной зоне | лучший шанс редких рыб (только озеро)"},
     {id:9,name:"Озёрный неон",price:15000000,zoneBonus:44,luck:9.2,color:"#00e5ff",c2:"#006064",grip:"#263238",reel:"#18ffff",ring:"#e0f7fa",st:"lake1",lakeOnly:true,desc:"+44% к зелёной зоне | превосходит Левиафан по удаче (только озеро)"}
 ];
-const BAITS=[{mult:1.1,price:1000000,name:"Сияющий червь"},{mult:1.2,price:2500000,name:"Магическая личинка"},{mult:1.3,price:5000000,name:"Золотая икра"},{mult:1.4,price:10000000,name:"Кристальная наживка"},{mult:1.5,price:20000000,name:"Наживка Левиафана"}];
+const BAITS=[{mult:1.1,price:1000000,name:"Сияющий червь",icon:"🪱"},{mult:1.2,price:2500000,name:"Магическая личинка",icon:"🐛"},{mult:1.3,price:5000000,name:"Золотая икра",icon:"🥚"},{mult:1.4,price:10000000,name:"Кристальная наживка",icon:"💎"},{mult:1.5,price:20000000,name:"Наживка Левиафана",icon:"🐉"}];
 
 // Детализированная отрисовка удочки от точки (x0,y0) до кончика (x1,y1) с прогибом
 function drawRod(c,r,x0,y0,x1,y1,bend=0,isPreview=false){
@@ -1061,7 +1061,7 @@ function renderBaits(){
     BAITS.forEach(b=>{
         const owned=ownedBaits.includes(b.mult),equipped=eqBait===b.mult;
         const card=document.createElement("div");card.className="card"+(equipped?" equipped":"")+(owned?"":" locked");
-        const pv=document.createElement("div");pv.className="prev";pv.textContent="🪱";pv.style.fontSize="2rem";
+        const pv=document.createElement("div");pv.className="prev";pv.textContent=b.icon;pv.style.fontSize="2rem";
         const dt=document.createElement("div");dt.className="det";
         dt.innerHTML=`<div class="fn">${b.name} — ×${b.mult.toFixed(1).replace(".",",")}</div><div class="fm">Увеличивает шанс редкой рыбы. Цена: ${b.price.toLocaleString("ru-RU")} 💰</div>`;
         const btn=document.createElement("button");btn.className="b-act";
