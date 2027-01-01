@@ -280,7 +280,7 @@ function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
     c.save();c.translate(x,y);c.scale(sc,sc);
     const sf="#0b1524",ss="rgba(144,202,249,.38)";
     const b1=sil?sf:f.c1,b2=sil?sf:f.c2,cf=sil?sf:f.cf;
-    const dims={round:[42,22],plump:[46,20],bighead:[54,21],torpedo:[58,16],pike:[62,13],sleek:[45,15],rotan:[44,19],ruffe:[42,17],goldfish:[38,21],koi:[56,19],eel:[78,9]};
+    const dims={round:[42,22],plump:[46,20],bighead:[54,21],torpedo:[58,16],pike:[62,13],sleek:[45,15],rotan:[44,19],ruffe:[42,17],goldfish:[38,21],koi:[56,19],eel:[78,9],beluga:[58,25]};
     const [L,H]=dims[f.sh]||[46,18];
 
     c.save();c.translate(-L*.85,0);c.rotate(Math.sin(ang)*.22);
@@ -310,6 +310,7 @@ function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
     c.beginPath();
     if(f.sh==="pike"){c.moveTo(L,2);c.quadraticCurveTo(L*.4,-H,-L*.9,-H*.55);c.lineTo(-L*.9,H*.55);c.quadraticCurveTo(L*.3,H,L,4)}
     else if(f.sh==="eel"){c.moveTo(L,0);c.bezierCurveTo(L*.55,-H*1.6,-L*.35,H*1.5,-L,0);c.bezierCurveTo(-L*.35,-H*1.3,L*.55,H*1.3,L,0)}
+    else if(f.sh==="beluga"){c.moveTo(L*.98,-H*.08);c.bezierCurveTo(L*.78,-H*.72,L*.48,-H*1.03,-L*.05,-H*.96);c.bezierCurveTo(-L*.72,-H*.9,-L*.98,-H*.48,-L*.98,0);c.bezierCurveTo(-L*.96,H*.62,-L*.48,H*.96,L*.12,H*.9);c.bezierCurveTo(L*.62,H*.82,L*.88,H*.45,L*.98,-H*.08)}
     else{c.ellipse(0,0,L*.92,H,0,0,Math.PI*2)}
     c.closePath();
     if(!sil){
@@ -319,6 +320,16 @@ function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
         c.beginPath();c.ellipse(0,-H*.45,L*.65,H*.25,0,Math.PI*1.1,Math.PI*1.9);c.stroke();
     }else{c.fillStyle=sf;c.fill();c.strokeStyle=ss;c.lineWidth=1.8;c.stroke()}
 
+    if(f.sh==="beluga"&&!sil){
+        // Белуга: широкая тупая голова, светлое брюхо и характерные усики.
+        c.fillStyle="#d7d9d2";c.beginPath();c.ellipse(L*.68,H*.04,L*.29,H*.48,-.08,0,Math.PI*2);c.fill();
+        c.fillStyle="#7f9090";c.beginPath();c.ellipse(L*.82,H*.13,L*.19,H*.16,.05,0,Math.PI*2);c.fill();
+        c.strokeStyle="#697b7d";c.lineWidth=1.8;c.lineCap="round";
+        for(let k=0;k<4;k++){const xx=L*.72+k*2.7;c.beginPath();c.moveTo(xx,H*.52);c.quadraticCurveTo(xx+5,H*.75,xx+2,H*(.92+k*.035));c.stroke();}
+        c.fillStyle="#34484a";c.beginPath();c.arc(L*.64,-H*.28,2.2,0,Math.PI*2);c.fill();
+        c.fillStyle="#aab7b4";c.beginPath();c.moveTo(-L*.18,-H*.82);c.quadraticCurveTo(L*.02,-H*1.5,L*.34,-H*.82);c.closePath();c.fill();
+        c.fillStyle="#8b9b99";c.beginPath();c.moveTo(-L*.18,H*.68);c.quadraticCurveTo(-L*.02,H*1.35,L*.22,H*.7);c.closePath();c.fill();
+    }
     if(f.sh==="koi"&&!sil){
         // Красно-оранжевые пятна и тёмные отметины карпа кои.
         c.fillStyle="#d84343";
@@ -376,9 +387,18 @@ function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
     c.restore();
 }
 
-function makePrev(f,sil){
-    const c=document.createElement("canvas");c.width=82;c.height=46;
-    drawFish(c.getContext("2d"),f,44,24,.5,sil,0);return c;
+function drawHolidaySparkles(c,x,y,scale=1,time=Date.now()/500){
+    c.save();c.translate(x,y);c.scale(scale,scale);
+    for(let i=0;i<8;i++){const a=i*Math.PI/4+time*.35,rr=28+Math.sin(time+i)*4,px=Math.cos(a)*rr,py=Math.sin(a)*rr;
+        c.globalAlpha=.55+.4*Math.sin(time*1.7+i);c.fillStyle=i%2?"#fff1a8":"#8eeaff";
+        c.beginPath();c.arc(px,py,i%3===0?2.3:1.5,0,Math.PI*2);c.fill();
+        if(i%2===0){c.strokeStyle=c.fillStyle;c.lineWidth=1;c.beginPath();c.moveTo(px-3,py);c.lineTo(px+3,py);c.moveTo(px,py-3);c.lineTo(px,py+3);c.stroke();}
+    }c.restore();
+}
+function makePrev(f,sil,holiday=false){
+    const c=document.createElement("canvas");c.width=82;c.height=46;const g=c.getContext("2d");
+    if(holiday)drawHolidaySparkles(g,42,23,.72);
+    drawFish(g,f,44,24,.5,sil,0);return c;
 }
 
 let state="IDLE",cCnt=0,tW=0,coins=0,disc={},inv=[],uid=1;
@@ -555,8 +575,8 @@ function renderGiftReveal(fish,w,price){
     const old=document.getElementById("giftReveal");if(old)old.remove();
     const el=document.createElement("div");el.id="giftReveal";el.style.cssText="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(4,15,32,.8);backdrop-filter:blur(5px)";
     const card=document.createElement("div");card.style.cssText="width:min(330px,86vw);padding:22px;border:2px solid #f6d46b;border-radius:20px;background:linear-gradient(145deg,#173b55,#10253e);color:#fff;text-align:center;box-shadow:0 0 35px #8bdcff88";
-    card.innerHTML=`<div style="font-size:30px">🎁✨🎄</div><div style="font-size:20px;font-weight:800;margin:8px">ТВОЙ ПОДАРОК!</div><div style="font-size:62px;margin:12px">🐟</div><div style="font-size:22px;font-weight:800">${fish.name}</div><div style="color:#bdeaff;margin:6px">${fish.rar} · ${w} кг</div><div style="color:#ffe28a;font-weight:700">Стоимость: ${price.toLocaleString("ru-RU")} 💰</div><button style="margin-top:16px;padding:10px 24px;border:0;border-radius:10px;background:#e6b94e;color:#17202a;font-weight:800">Отлично!</button>`;
-    el.appendChild(card);document.body.appendChild(el);card.querySelector("button").onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove();};
+    card.innerHTML=`<div style="font-size:30px">🎁✨🎄</div><div style="font-size:20px;font-weight:800;margin:8px">ТВОЙ ПОДАРОК!</div><canvas id="giftFishPreview" width="220" height="120" style="display:block;width:220px;max-width:100%;height:auto;margin:8px auto"></canvas><div style="font-size:22px;font-weight:800">${fish.name}</div><div style="color:#bdeaff;margin:6px">${fish.rar} · ${w} кг</div><div style="color:#ffe28a;font-weight:700">Стоимость: ${price.toLocaleString("ru-RU")} 💰</div><button style="margin-top:16px;padding:10px 24px;border:0;border-radius:10px;background:#e6b94e;color:#17202a;font-weight:800">Отлично!</button>`;
+    el.appendChild(card);document.body.appendChild(el);const preview=document.getElementById("giftFishPreview");const pg=preview.getContext("2d");drawHolidaySparkles(pg,110,60,1.35);drawFish(pg,fish,110,62,1.05,false,0);card.querySelector("button").onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove();};
 }
 
 function drawLightning(t){
@@ -968,7 +988,7 @@ function renderBag(){
     [...inv].reverse().forEach(it=>{
         const f=FISH.find(x=>x.id===it.fid);
         const card=document.createElement("div");card.className="card";
-        const pv=document.createElement("div");pv.className="prev";pv.appendChild(makePrev(f,false));
+        const pv=document.createElement("div");pv.className="prev";pv.appendChild(makePrev(f,false,!!it.holiday));
         const dt=document.createElement("div");dt.className="det";
         dt.innerHTML=`<div class="fn ${f.rc}">${f.name}</div><div class="fm">Вес: <strong>${it.w} кг</strong> | ${f.rar}</div><div class="fm">${it.holiday?"🎄 Новогодний бафф ×1,3":""}</div>`;
         const btn=document.createElement("button");btn.className="b-act b-sell";btn.textContent=`Продать (${it.pr} 💰)`;
