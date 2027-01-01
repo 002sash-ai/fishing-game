@@ -171,7 +171,7 @@ const RODS=[
     {id:9,name:"Озёрный неон",price:15000000,zoneBonus:44,luck:9.2,color:"#00e5ff",c2:"#006064",grip:"#263238",reel:"#18ffff",ring:"#e0f7fa",st:"lake1",lakeOnly:true,desc:"+44% к зелёной зоне | превосходит Левиафан по удаче (только озеро)"}
 ];
 const BAITS=[{mult:1.1,price:1000000,name:"Сияющий червь",icon:"🪱"},{mult:1.2,price:2500000,name:"Магическая личинка",icon:"🐛"},{mult:1.3,price:5000000,name:"Золотая икра",icon:"🥚"},{mult:1.4,price:10000000,name:"Кристальная наживка",icon:"💎"},{mult:1.5,price:20000000,name:"Наживка Левиафана",icon:"🐉"}];
-const SKINS=[{id:0,name:"Классический рыбак",price:0,shirt:"#1b263b",hat:"#e07a5f",trim:"#f4a261",icon:"🎣",desc:"Классический образ рыбака"},{id:1,name:"Морской исследователь",price:25000,shirt:"#1565c0",hat:"#00bcd4",trim:"#b3e5fc",icon:"🌊",desc:"Синяя куртка и бирюзовая кепка"},{id:2,name:"Золотой рыбак",price:250000,shirt:"#8d6e00",hat:"#ffd54f",trim:"#fff1a8",icon:"👑",desc:"Золотой наряд с яркой кепкой"},{id:3,name:"Неоновый рыбак",price:1000000,shirt:"#4527a0",hat:"#00e5ff",trim:"#ea80fc",icon:"💜",desc:"Фиолетовый костюм с неоновыми деталями"},{id:4,name:"Зимний рыбак",price:2000000,shirt:"#e3f2fd",hat:"#d32f2f",trim:"#80deea",icon:"❄️",desc:"Светлая зимняя куртка и красная шапка"}];
+const SKINS=[{id:0,name:"Классический рыбак",price:0,shirt:"#1b263b",hat:"#e07a5f",trim:"#f4a261",icon:"🎣",desc:"Классический образ рыбака"},{id:1,name:"Морской исследователь",price:25000,shirt:"#1565c0",hat:"#00bcd4",trim:"#b3e5fc",icon:"🌊",desc:"Синяя куртка и бирюзовая кепка"},{id:2,name:"Золотой рыбак",price:250000,shirt:"#8d6e00",hat:"#ffd54f",trim:"#fff1a8",icon:"👑",desc:"Золотой наряд с яркой кепкой"},{id:3,name:"Неоновый рыбак",price:500000,shirt:"#4527a0",hat:"#00e5ff",trim:"#ea80fc",icon:"💜",desc:"Фиолетовый костюм с неоновыми деталями"},{id:4,name:"Зимний рыбак",price:500000,shirt:"#e3f2fd",hat:"#d32f2f",trim:"#80deea",icon:"❄️",desc:"Светлая зимняя куртка и красная шапка"},{id:5,name:"Ангел-хранитель",price:3000000,shirt:"#e8eaf6",hat:"#fff8c4",trim:"#fffde7",icon:"🪽",style:"wings",desc:"Большие белые крылья за спиной и сияющий нимб"},{id:6,name:"Драконий страж",price:5000000,shirt:"#263238",hat:"#ff7043",trim:"#ffca28",icon:"🐉",style:"dragon",desc:"Драконьи крылья, рога и светящаяся броня"},{id:7,name:"Кибер-мех",price:8000000,shirt:"#263238",hat:"#00e5ff",trim:"#b2ebf2",icon:"🤖",style:"mech",desc:"Механическая броня, реактор и неоновые детали"}];
 
 // Детализированная отрисовка удочки от точки (x0,y0) до кончика (x1,y1) с прогибом
 function drawRod(c,r,x0,y0,x1,y1,bend=0,isPreview=false){
@@ -890,6 +890,18 @@ function loop(now){
 
     const bob=Math.sin(wt*1.5)*1.2;
     const skin=getSkin();
+    // Уникальные крупные элементы дорогих скинов рисуются за рыбаком.
+    if(skin.style==="wings"){
+        const flap=Math.sin(wt*4)*3;ctx.save();ctx.shadowColor="#fffde7";ctx.shadowBlur=9;
+        for(const side of [-1,1]){ctx.save();ctx.translate(134,137+bob);ctx.scale(side,1);ctx.fillStyle="#fff";ctx.strokeStyle="#c5cae9";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-2,0);ctx.quadraticCurveTo(-31,-22-flap,-28,-42-flap);ctx.quadraticCurveTo(-12,-38-flap,-8,-20);ctx.quadraticCurveTo(-18,-31-flap,-17,-36-flap);ctx.quadraticCurveTo(-4,-25,0,-8);ctx.closePath();ctx.fill();ctx.stroke();for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(-5-k*3,-8-k*3);ctx.quadraticCurveTo(-18-k*3,-19-k*5-flap,-24-k,-27-k*3-flap);ctx.stroke()}ctx.restore()}
+        ctx.restore();
+    }else if(skin.style==="dragon"){
+        const flap=Math.sin(wt*3.5)*2;ctx.save();ctx.shadowColor="#ff5722";ctx.shadowBlur=8;
+        for(const side of [-1,1]){ctx.save();ctx.translate(134,137+bob);ctx.scale(side,1);ctx.fillStyle="#8e2424";ctx.strokeStyle="#ff8f00";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-3,-2);ctx.lineTo(-30,-30-flap);ctx.lineTo(-25,-14-flap);ctx.lineTo(-37,-18-flap);ctx.lineTo(-23,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+        ctx.restore();
+    }else if(skin.style==="mech"){
+        ctx.save();ctx.fillStyle="#455a64";ctx.strokeStyle="#00e5ff";ctx.lineWidth=2;ctx.fillRect(116,128+bob,7,23);ctx.strokeRect(116,128+bob,7,23);ctx.fillRect(145,128+bob,7,23);ctx.strokeRect(145,128+bob,7,23);ctx.fillStyle="#00e5ff";ctx.shadowColor="#00e5ff";ctx.shadowBlur=10;ctx.beginPath();ctx.arc(134,141+bob,4,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
     ctx.fillStyle=skin.shirt;ctx.fillRect(126,127+bob,16,31);
     ctx.fillStyle=skin.trim;ctx.fillRect(132,128+bob,3,13);
     ctx.fillStyle="#1b263b";ctx.beginPath();ctx.arc(134,117+bob,9,0,Math.PI*2);ctx.fill();
@@ -897,6 +909,9 @@ function loop(now){
     if(skin.id===2){ctx.fillStyle="#fff1a8";ctx.fillRect(130,131+bob,2,7);ctx.fillRect(136,131+bob,2,7)}
     if(skin.id===3){ctx.save();ctx.shadowColor=skin.hat;ctx.shadowBlur=9;ctx.strokeStyle=skin.hat;ctx.lineWidth=1.5;ctx.strokeRect(126,127+bob,16,31);ctx.restore()}
     if(skin.id===4){ctx.fillStyle="#d32f2f";ctx.fillRect(126,121+bob,16,3);ctx.fillStyle="#fff";ctx.fillRect(130,127+bob,8,2)}
+    if(skin.style==="wings"){ctx.save();ctx.strokeStyle="#fffde7";ctx.lineWidth=2;ctx.shadowColor="#fff59d";ctx.shadowBlur=12;ctx.beginPath();ctx.ellipse(134,102+bob,10,3,0,0,Math.PI*2);ctx.stroke();ctx.restore();ctx.fillStyle="#c5cae9";ctx.fillRect(129,131+bob,10,3)}
+    if(skin.style==="dragon"){ctx.fillStyle="#ff8f00";ctx.beginPath();ctx.moveTo(127,110+bob);ctx.lineTo(124,101+bob);ctx.lineTo(132,107+bob);ctx.moveTo(140,107+bob);ctx.lineTo(145,101+bob);ctx.lineTo(142,111+bob);ctx.fill();ctx.fillStyle="#ffca28";ctx.fillRect(130,133+bob,8,3)}
+    if(skin.style==="mech"){ctx.save();ctx.strokeStyle="#00e5ff";ctx.lineWidth=1.5;ctx.shadowColor="#00e5ff";ctx.shadowBlur=8;ctx.strokeRect(128,130+bob,12,17);ctx.fillStyle="#00e5ff";ctx.fillRect(130,134+bob,8,2);ctx.restore();}
 
     // Детализированная удочка в руках рыбака
     rodSwing*=.88;
