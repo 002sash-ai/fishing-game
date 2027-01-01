@@ -547,7 +547,16 @@ function collectSantaGift(){
     disc[fish.id].cnt++;if(w>disc[fish.id].best)disc[fish.id].best=w;
     inv.push({uid:uid++,fid:fish.id,w,pr:price,holiday:true});
     santaGift=null;playSnd("catch");saveGame();updUI();
+    renderGiftReveal(fish,w,price);
     $("st").textContent=`🎁 Подарок Санты! Выпала ${fish.name} (${fish.rar}), ${w} кг! Она уже в садке.`;
+}
+
+function renderGiftReveal(fish,w,price){
+    const old=document.getElementById("giftReveal");if(old)old.remove();
+    const el=document.createElement("div");el.id="giftReveal";el.style.cssText="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(4,15,32,.8);backdrop-filter:blur(5px)";
+    const card=document.createElement("div");card.style.cssText="width:min(330px,86vw);padding:22px;border:2px solid #f6d46b;border-radius:20px;background:linear-gradient(145deg,#173b55,#10253e);color:#fff;text-align:center;box-shadow:0 0 35px #8bdcff88";
+    card.innerHTML=`<div style="font-size:30px">🎁✨🎄</div><div style="font-size:20px;font-weight:800;margin:8px">ТВОЙ ПОДАРОК!</div><div style="font-size:62px;margin:12px">🐟</div><div style="font-size:22px;font-weight:800">${fish.name}</div><div style="color:#bdeaff;margin:6px">${fish.rar} · ${w} кг</div><div style="color:#ffe28a;font-weight:700">Стоимость: ${price.toLocaleString("ru-RU")} 💰</div><button style="margin-top:16px;padding:10px 24px;border:0;border-radius:10px;background:#e6b94e;color:#17202a;font-weight:800">Отлично!</button>`;
+    el.appendChild(card);document.body.appendChild(el);card.querySelector("button").onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove();};
 }
 
 function drawLightning(t){
