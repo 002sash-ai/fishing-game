@@ -404,6 +404,7 @@ let radioactiveFishRemaining=0,radioactiveCastsRemaining=0;
 let santaEventUntil=0,santaNextCheck=Date.now()+30*60*1000,santaFlight=null,santaGift=null;
 let santaNextFlight=0,santaNextGiftAt=0;
 const santaSnow=Array.from({length:95},()=>({x:Math.random()*680,y:Math.random()*340,r:1+Math.random()*2.5,v:0.7+Math.random()*1.8,drift:(Math.random()-.5)*.8}));
+const holidayParticles=Array.from({length:46},()=>({x:Math.random()*680,y:Math.random()*340,vx:(Math.random()-.5)*.7,vy:.4+Math.random()*1.2,size:1.5+Math.random()*2.5,phase:Math.random()*Math.PI*2}));
 
 let mythicCasts=0,mythicPending=false;
 const bgFish=[
@@ -468,22 +469,16 @@ function drawRadioactiveAura(x,y,scale,t){
 function startSantaEvent(now){
     santaEventUntil=now+10*60*1000;
     santaNextFlight=now;
+    santaFlight=null;santaGift=null;
     $("st").textContent="🎅🐟 РЫБНЫЙ САНТА! Праздничное событие началось на 10 минут!";
 }
 function checkSantaEvent(now){
-    if(now>=santaNextCheck){
-        santaNextCheck=now+30*60*1000;
-        if(santaEventUntil<=now)startSantaEvent(now);
+    if(santaEventUntil>now){
+        if(!santaFlight&&now>=santaNextFlight){santaFlight={start:now,duration:9000,giftDropped:false};santaNextGiftAt=now+4700;santaNextFlight=now+30000;}
+        return;
     }
-    if(santaEventUntil>now && !santaFlight && now>=santaNextFlight){
-        santaFlight={start:now,duration:9000,giftDropped:false};
-        santaNextGiftAt=now+4700;
-        santaNextFlight=now+30000;
-    }
-    if(santaEventUntil>0 && now>=santaEventUntil){
-        santaEventUntil=0;santaFlight=null;
-        if(santaGift)santaGift=null;
-    }
+    if(santaEventUntil>0&&now>=santaEventUntil){santaEventUntil=0;santaFlight=null;santaGift=null;santaNextCheck=now+30*60*1000;}
+    if(now>=santaNextCheck)startSantaEvent(now);
 }
 function drawSantaEvent(t){
     const now=Date.now();checkSantaEvent(now);
@@ -546,11 +541,11 @@ function collectSantaGift(){
     const w=+(fish.minW+Math.random()*(fish.maxW-fish.minW)).toFixed(2);
     const rarityBase={1:120,2:450,3:1800,4:9000,5:24000,6:52000,7:100000};
     const base= Math.round((rarityBase[fish.tier]||120)*(1+0.004*(w/Math.max(.1,fish.maxW))));
-    const price=Math.round(base*(activeLocation==="lake"?2:1));
+    const price=Math.round(base*(activeLocation==="lake"?2:1)*1.3);
     cCnt++;tW=+(tW+w).toFixed(2);
     if(!disc[fish.id])disc[fish.id]={cnt:0,best:0};
     disc[fish.id].cnt++;if(w>disc[fish.id].best)disc[fish.id].best=w;
-    inv.push({uid:uid++,fid:fish.id,w,pr:price});
+    inv.push({uid:uid++,fid:fish.id,w,pr:price,holiday:true});
     santaGift=null;playSnd("catch");saveGame();updUI();
     $("st").textContent=`🎁 Подарок Санты! Выпала ${fish.name} (${fish.rar}), ${w} кг! Она уже в садке.`;
 }
@@ -706,7 +701,8 @@ function checkSC(){
         const doubled=lightningBonus;
         const radioactive=radioactiveFishRemaining>0;
         const locationMultiplier=activeLocation==="lake"?2:1;
-        const pr=Math.round(basePrice*locationMultiplier*(doubled?2:1)*(radioactive?1.5:1));
+        const holiday=santaEventUntil>Date.now();
+        const pr=Math.round(basePrice*locationMultiplier*(doubled?2:1)*(radioactive?1.5:1)*(holiday?1.3:1));
         if(radioactive)radioactiveFishRemaining--;
         const caughtMythic=curFish.id===10;
         if(caughtMythic){mythicCasts=0;mythicPending=false;}
@@ -714,10 +710,12 @@ function checkSC(){
         cCnt++;tW=+(tW+w).toFixed(2);
         if(!disc[curFish.id])disc[curFish.id]={cnt:0,best:0};
         disc[curFish.id].cnt++;if(w>disc[curFish.id].best)disc[curFish.id].best=w;
-        inv.push({uid:uid++,fid:curFish.id,w,pr});
-        show={f:curFish,w,pr,radioactive,t0:performance.now(),sx:bx,sy:by};
+        inv.push({uid:uid++,fid:curFish.id,w,pr,holiday});
+        show={f:curFish,w,pr,radioactive,holiday,t0:performance.now(),sx:bx,sy:by};
         saveGame();updUI();
-        $("st").textContent=radioactive
+        $("st").textContent=holiday
+            ?`🎄 НОВОГОДНИЙ УЛОВ! ${curFish.name} стоит ${pr} монет (×1,3)!`
+            :radioactive
             ?`☢️ Радиоактивный улов! ${curFish.name} продана за ${pr} монет (×1,5)!`
             :caughtMythic
                 ?`✨ МИФИК! Карп кои пойман! ${w} кг — ${pr} монет!`
@@ -849,7 +847,8 @@ function loop(now){
         const bulbs=["#ff5252","#ffd740","#69f0ae","#40c4ff","#e040fb"];
         for(let i=0;i<18;i++){const x=i*40,y=13+Math.sin(i/17*Math.PI)*28;ctx.fillStyle=bulbs[i%bulbs.length];ctx.shadowColor=bulbs[i%bulbs.length];ctx.shadowBlur=10;ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fill();}
         ctx.restore();
-        santaSnow.forEach(f=>{f.y+=f.v;f.x+=f.drift+Math.sin(wt+f.y*.02)*.35;if(f.y>342){f.y=-5;f.x=Math.random()*680;}if(f.x<0)f.x=680;if(f.x>680)f.x=0;ctx.fillStyle="rgba(255,255,255,.88)";ctx.shadowColor="#dff7ff";ctx.shadowBlur=7;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();});ctx.shadowBlur=0;
+        santaSnow.forEach(f=>{f.y+=f.v;f.x+=f.drift+Math.sin(wt+f.y*.02)*.35;if(f.y>342){f.y=-5;f.x=Math.random()*680;}if(f.x<0)f.x=680;if(f.x>680)f.x=0;ctx.fillStyle="rgba(255,255,255,.88)";ctx.shadowColor="#dff7ff";ctx.shadowBlur=7;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();});
+        holidayParticles.forEach(p=>{p.x+=p.vx+Math.sin(wt*1.7+p.phase)*.45;p.y+=p.vy;if(p.y>340){p.y=-4;p.x=Math.random()*680;}if(p.x<0)p.x=680;if(p.x>680)p.x=0;const twinkle=.45+.55*Math.abs(Math.sin(wt*2.5+p.phase));ctx.globalAlpha=twinkle;ctx.fillStyle=p.phase%2<1?"#ffe9a8":"#b9efff";ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;ctx.shadowBlur=0;
     }
 
     for(let i=rips.length-1;i>=0;i--){
@@ -962,7 +961,7 @@ function renderBag(){
         const card=document.createElement("div");card.className="card";
         const pv=document.createElement("div");pv.className="prev";pv.appendChild(makePrev(f,false));
         const dt=document.createElement("div");dt.className="det";
-        dt.innerHTML=`<div class="fn ${f.rc}">${f.name}</div><div class="fm">Вес: <strong>${it.w} кг</strong> | ${f.rar}</div>`;
+        dt.innerHTML=`<div class="fn ${f.rc}">${f.name}</div><div class="fm">Вес: <strong>${it.w} кг</strong> | ${f.rar}</div><div class="fm">${it.holiday?"🎄 Новогодний бафф ×1,3":""}</div>`;
         const btn=document.createElement("button");btn.className="b-act b-sell";btn.textContent=`Продать (${it.pr} 💰)`;
         btn.onclick=()=>{inv=inv.filter(x=>x.uid!==it.uid);coins+=it.pr;playSnd("coin");saveGame();updUI();renderBag();$("st").textContent=`Продано: ${f.name} за ${it.pr} монет!`};
         card.append(pv,dt,btn);bl.appendChild(card);
