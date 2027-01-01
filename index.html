@@ -23,6 +23,15 @@ canvas{display:block;width:100%;height:100%}
 .track{position:relative;width:100%;height:22px;background:#263238;border-radius:11px;overflow:hidden;border:1px solid rgba(255,255,255,.2)}
 .zone{position:absolute;top:0;height:100%;background:linear-gradient(90deg,#43a047,#66bb6a);box-shadow:0 0 10px rgba(102,187,106,.7)}
 .cur{position:absolute;top:0;width:6px;height:100%;background:#fff;box-shadow:0 0 8px #fff;border-radius:3px}
+.sc-circle-wrap{display:none;justify-content:center;padding:3px 0}
+.sc-circle{position:relative;width:104px;height:104px;border-radius:50%;background:conic-gradient(#263238 0deg 360deg);display:grid;place-items:center;box-shadow:0 0 12px rgba(100,181,246,.25)}
+.sc-circle:before{content:"";position:absolute;inset:12px;border-radius:50%;background:#142235;border:2px solid rgba(255,255,255,.25)}
+.sc-pointer{position:absolute;left:50%;top:5px;width:3px;height:48px;background:#fff;border-radius:3px;transform-origin:50% 47px;box-shadow:0 0 8px #fff;z-index:2}
+.sc-dot{position:absolute;width:10px;height:10px;border-radius:50%;background:#ffd54f;z-index:3;box-shadow:0 0 8px #ffd54f}
+.sc-vertical{display:none;justify-content:center;height:120px;padding:2px}
+.sc-vtrack{position:relative;width:26px;height:100%;border-radius:14px;background:#263238;border:1px solid rgba(255,255,255,.25);overflow:hidden}
+.sc-vzone{position:absolute;left:0;width:100%;background:linear-gradient(90deg,#43a047,#a5d6a7);box-shadow:0 0 10px #66bb6a}
+.sc-vcur{position:absolute;left:-3px;width:30px;height:5px;background:#fff;border-radius:4px;box-shadow:0 0 9px #fff}
 .ctrls{display:flex;gap:8px;flex-wrap:wrap}
 button{flex:1;min-width:130px;padding:12px 14px;font-size:.94rem;font-weight:600;border:none;border-radius:10px;cursor:pointer;transition:.15s}
 button:active{transform:scale(.98)}
@@ -74,8 +83,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
         <canvas id="cv" width="680" height="340"></canvas>
         <div class="status" id="st">Нажмите «Забросить удочку» или Пробел</div>
         <div class="sc-box" id="scBox">
-            <div class="sc-lbl">КЛЮЁТ! Нажмите ПРОБЕЛ в зелёной зоне!</div>
-            <div class="track"><div class="zone" id="tz"></div><div class="cur" id="cur"></div></div>
+            <div class="sc-lbl" id="scLabel">КЛЮЁТ! Нажмите ПРОБЕЛ в зелёной зоне!</div>
+            <div class="track" id="scLine"><div class="zone" id="tz"></div><div class="cur" id="cur"></div></div>
+            <div class="sc-circle-wrap" id="scCircleWrap"><div class="sc-circle" id="scCircle"><div class="sc-pointer" id="scPointer"></div><div class="sc-dot"></div></div></div>
+            <div class="sc-vertical" id="scVertical"><div class="sc-vtrack"><div class="sc-vzone" id="scVZone"></div><div class="sc-vcur" id="scVCur"></div></div></div>
         </div>
     </div>
     <div class="ctrls">
@@ -418,7 +429,7 @@ let state="IDLE",cCnt=0,tW=0,coins=0,disc={},inv=[],uid=1;
 let ownedSkins=[0],eqSkinId=0;
 let ownedRods=[0],eqRodId=0;
 let ownedBaits=[],eqBait=1.0;
-let curFish=null,show=null,cPos=0,cDir=1,zStart=40,zWidth=25,cSpd=.5;
+let curFish=null,show=null,cPos=0,cDir=1,zStart=40,zWidth=25,cSpd=.5,scType=0;
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
 cv.addEventListener("click",e=>{
     if(!santaGift)return;
@@ -721,7 +732,14 @@ function bite(){
     zWidth=Math.min(65,curFish.zw+rod.zoneBonus);
     zStart=12+Math.random()*(76-zWidth);
     cPos=0;cDir=1;cSpd=curFish.sp;
+    scType=Math.floor(Math.random()*3);
+    $("scLine").style.display=scType===0?"block":"none";
+    $("scCircleWrap").style.display=scType===1?"flex":"none";
+    $("scVertical").style.display=scType===2?"flex":"none";
+    $("scLabel").textContent=["ШКАЛА: нажмите ПРОБЕЛ в зелёной зоне!","КРУГ: нажмите ПРОБЕЛ, когда стрелка в зелёном секторе!","ВЕРТИКАЛЬ: нажмите ПРОБЕЛ в зелёной зоне!"][scType];
     $("tz").style.left=zStart+"%";$("tz").style.width=zWidth+"%";$("cur").style.left="0%";
+    $("scVZone").style.top=(100-zStart-zWidth)+"%";$("scVZone").style.height=zWidth+"%";
+    $("scCircle").style.background="conic-gradient(from "+(zStart*3.6)+"deg,#263238 0deg "+(zWidth*3.6)+"deg,#263238 "+(zWidth*3.6)+"deg 360deg)";
     $("scBox").classList.add("active");
     $("st").textContent=curFish.id===10
         ?"✨ МИФИК КЛЮЁТ! Карп кои! Подсекайте на ПРОБЕЛ!"
@@ -984,6 +1002,8 @@ function loop(now){
         cPos+=cSpd*cDir;
         if(cPos>=98.5){cPos=98.5;cDir=-1}else if(cPos<=0){cPos=0;cDir=1}
         $("cur").style.left=cPos+"%";
+        $("scPointer").style.transform="rotate("+(cPos*3.6)+"deg)";
+        $("scVCur").style.top=(100-cPos)+"%";
     }
     requestAnimationFrame(loop);
 }
