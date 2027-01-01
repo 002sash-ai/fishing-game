@@ -511,7 +511,8 @@ function drawSantaEvent(t){
         if(p>=1)santaFlight=null;
     }
     if(santaEventUntil>now&&!santaGift&&!santaFlight){
-        const secs=Math.max(0,Math.ceil((santaNextGiftAt-now)/1000));
+        const targetGiftAt=santaFlight?santaNextGiftAt:santaNextFlight+4700;
+        const secs=Math.max(0,Math.ceil((targetGiftAt-now)/1000));
         const mm=String(Math.floor(secs/60)).padStart(2,"0"),ss=String(secs%60).padStart(2,"0");
         ctx.save();ctx.fillStyle="rgba(7,25,48,.82)";ctx.strokeStyle="rgba(210,240,255,.9)";ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(205,12,270,37,12);ctx.fill();ctx.stroke();
         ctx.font="bold 15px Segoe UI,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff";ctx.shadowColor="#80d8ff";ctx.shadowBlur=9;ctx.fillText("🎁 Следующий подарок через "+mm+":"+ss,340,31);ctx.restore();
