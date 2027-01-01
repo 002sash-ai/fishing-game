@@ -419,10 +419,20 @@ function drawHolidaySparkles(c,x,y,scale=1,time=Date.now()/500){
         if(i%2===0){c.strokeStyle=c.fillStyle;c.lineWidth=1;c.beginPath();c.moveTo(px-3,py);c.lineTo(px+3,py);c.moveTo(px,py-3);c.lineTo(px,py+3);c.stroke();}
     }c.restore();
 }
-function makePrev(f,sil,holiday=false){
+function drawLightningParticles(c,x,y,scale=1,time=Date.now()/300){
+    c.save();c.translate(x,y);c.scale(scale,scale);
+    for(let i=0;i<7;i++){const a=i*2.399+time*.22,rr=19+Math.sin(time+i)*3,px=Math.cos(a)*rr,py=Math.sin(a)*rr*.55;
+        c.strokeStyle="#fff36a";c.lineWidth=1.5;c.shadowColor="#ffe600";c.shadowBlur=7;c.beginPath();c.moveTo(px,py-4);c.lineTo(px-2,py);c.lineTo(px+1,py);c.lineTo(px-2,py+5);c.stroke();}
+    c.restore();
+}
+function makePrev(f,sil,mutations=null){
     const c=document.createElement("canvas");c.width=82;c.height=46;const g=c.getContext("2d");
-    if(holiday)drawHolidaySparkles(g,42,23,.72);
-    drawFish(g,f,44,24,.5,sil,0);return c;
+    const m=mutations&&typeof mutations==="object"?mutations:{holiday:!!mutations};
+    drawFish(g,f,44,24,.5,sil,0);
+    if(m.radioactive)drawRadioactiveAura(44,24,.48,Date.now());
+    if(m.holiday)drawHolidaySparkles(g,42,23,.72);
+    if(m.lightning)drawLightningParticles(g,43,23,.72);
+    return c;
 }
 
 let state="IDLE",cCnt=0,tW=0,coins=0,disc={},inv=[],uid=1;
@@ -590,7 +600,7 @@ function collectSantaGift(){
     cCnt++;tW=+(tW+w).toFixed(2);
     if(!disc[fish.id])disc[fish.id]={cnt:0,best:0};
     disc[fish.id].cnt++;if(w>disc[fish.id].best)disc[fish.id].best=w;
-    inv.push({uid:uid++,fid:fish.id,w,pr:price,holiday:true});
+    inv.push({uid:uid++,fid:fish.id,w,pr:price,holiday:true,radioactive:false,lightning:false});
     santaGift=null;playSnd("catch");saveGame();updUI();
     renderGiftReveal(fish,w,price);
     $("st").textContent=`🎁 Подарок Санты! Выпала ${fish.name} (${fish.rar}), ${w} кг! Она уже в садке.`;
@@ -775,7 +785,7 @@ function checkSC(){
         cCnt++;tW=+(tW+w).toFixed(2);
         if(!disc[curFish.id])disc[curFish.id]={cnt:0,best:0};
         disc[curFish.id].cnt++;if(w>disc[curFish.id].best)disc[curFish.id].best=w;
-        inv.push({uid:uid++,fid:curFish.id,w,pr,holiday});
+        inv.push({uid:uid++,fid:curFish.id,w,pr,holiday,radioactive,lightning:doubled});
         show={f:curFish,w,pr,radioactive,holiday,t0:performance.now(),sx:bx,sy:by};
         saveGame();updUI();
         $("st").textContent=holiday
@@ -1050,9 +1060,13 @@ function renderBag(){
     [...inv].reverse().forEach(it=>{
         const f=FISH.find(x=>x.id===it.fid);
         const card=document.createElement("div");card.className="card";
-        const pv=document.createElement("div");pv.className="prev";pv.appendChild(makePrev(f,false,!!it.holiday));
+        const pv=document.createElement("div");pv.className="prev";pv.appendChild(makePrev(f,false,{holiday:!!it.holiday,radioactive:!!it.radioactive,lightning:!!it.lightning}));
         const dt=document.createElement("div");dt.className="det";
-        dt.innerHTML=`<div class="fn ${f.rc}">${f.name}</div><div class="fm">Вес: <strong>${it.w} кг</strong> | ${f.rar}</div><div class="fm">${it.holiday?"🎄 Новогодний бафф ×1,3":""}</div>`;
+        const buffs=[];
+        if(it.holiday)buffs.push("🎄 Новогодний ×1,3");
+        if(it.radioactive)buffs.push("☢️ Радиоактивный ×1,5");
+        if(it.lightning)buffs.push("⚡ Молния ×2");
+        dt.innerHTML=`<div class="fn ${f.rc}">${f.name}</div><div class="fm">Вес: <strong>${it.w} кг</strong> | ${f.rar}</div><div class="fm">${buffs.length?buffs.join(" · "):"Без мутаций"}</div>`;
         const btn=document.createElement("button");btn.className="b-act b-sell";btn.textContent=`Продать (${it.pr} 💰)`;
         btn.onclick=()=>{inv=inv.filter(x=>x.uid!==it.uid);coins+=it.pr;playSnd("coin");saveGame();updUI();renderBag();$("st").textContent=`Продано: ${f.name} за ${it.pr} монет!`};
         card.append(pv,dt,btn);bl.appendChild(card);
