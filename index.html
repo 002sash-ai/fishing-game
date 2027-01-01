@@ -429,7 +429,7 @@ function makePrev(f,sil,mutations=null){
     const c=document.createElement("canvas");c.width=82;c.height=46;const g=c.getContext("2d");
     const m=mutations&&typeof mutations==="object"?mutations:{holiday:!!mutations};
     drawFish(g,f,44,24,.5,sil,0);
-    if(m.radioactive)drawRadioactiveAura(44,24,.48,Date.now());
+    if(m.radioactive)drawRadioactiveAura(g,44,24,.48,Date.now());
     if(m.holiday)drawHolidaySparkles(g,42,23,.72);
     if(m.lightning)drawLightningParticles(g,43,23,.72);
     return c;
@@ -508,16 +508,16 @@ function drawRadioactiveRain(t){
     }
     ctx.fillStyle="rgba(125,255,70,.07)";ctx.fillRect(0,0,680,340);ctx.restore();
 }
-function drawRadioactiveAura(x,y,scale,t){
-    ctx.save();
+function drawRadioactiveAura(c,x,y,scale,t){
+    c.save();
     for(let i=0;i<18;i++){
         const a=i*2.399+t*.0015,r=24+((i*17+t*.025)%35);
         const px=x+Math.cos(a)*r*scale,py=y+Math.sin(a)*r*.55*scale;
-        ctx.fillStyle=`rgba(157,255,75,${.35+.35*Math.sin(t*.008+i)})`;
-        ctx.shadowColor="#9dff4b";ctx.shadowBlur=9;
-        ctx.beginPath();ctx.arc(px,py,1.8+(i%3)*.65,0,Math.PI*2);ctx.fill();
+        c.fillStyle=`rgba(157,255,75,${.35+.35*Math.sin(t*.008+i)})`;
+        c.shadowColor="#9dff4b";c.shadowBlur=9;
+        c.beginPath();c.arc(px,py,1.8+(i%3)*.65,0,Math.PI*2);c.fill();
     }
-    ctx.restore();
+    c.restore();
 }
 
 
@@ -1012,7 +1012,7 @@ function loop(now){
             ctx.fillStyle=gl;ctx.beginPath();ctx.arc(curX,curY,120,0,Math.PI*2);ctx.fill();
 
             drawFish(ctx,show.f,curX,curY,1.65*show.f.sc*ps,false,wt*10);
-            if(show.radioactive)drawRadioactiveAura(curX,curY,1.65*show.f.sc*ps,t);
+            if(show.radioactive)drawRadioactiveAura(ctx,curX,curY,1.65*show.f.sc*ps,t);
 
             ctx.font="bold 15px sans-serif";ctx.textAlign="center";ctx.fillStyle="#fff";
             ctx.shadowColor="rgba(0,0,0,.85)";ctx.shadowBlur=6;
