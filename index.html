@@ -278,7 +278,7 @@ const FISH=[...POND_FISH,...LAKE_FISH];
 function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
     c.save();c.translate(x,y);c.scale(sc,sc);
     const sf="#0b1524",ss="rgba(144,202,249,.38)";
-    const b1=sil?sf:f.c1,b2=sil?sf:f.c2,cf=sil?sf:(f.id===114?"#8c6bff":f.cf);
+    const b1=sil?sf:f.c1,b2=sil?sf:f.c2,cf=sil?sf:f.cf;
     const dims={round:[42,22],plump:[46,20],bighead:[54,21],torpedo:[58,16],pike:[62,13],sleek:[45,15],rotan:[44,19],ruffe:[42,17],goldfish:[38,21],koi:[56,19],eel:[78,9]};
     const [L,H]=dims[f.sh]||[46,18];
 
@@ -312,9 +312,7 @@ function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
     else{c.ellipse(0,0,L*.92,H,0,0,Math.PI*2)}
     c.closePath();
     if(!sil){
-        const g=c.createLinearGradient(-L,-H,L,H);
-        if(f.id===114){g.addColorStop(0,"#ff4d4d");g.addColorStop(.18,"#ffb84d");g.addColorStop(.36,"#fff34d");g.addColorStop(.54,"#4dff88");g.addColorStop(.72,"#4dd8ff");g.addColorStop(.88,"#8c6bff");g.addColorStop(1,"#ff5ce1");}
-        else{g.addColorStop(0,b1);g.addColorStop(.55,b1);g.addColorStop(1,b2);}
+        const g=c.createLinearGradient(0,-H,0,H);g.addColorStop(0,b1);g.addColorStop(.55,b1);g.addColorStop(1,b2);
         c.fillStyle=g;c.fill();
         c.strokeStyle="rgba(255,255,255,.3)";c.lineWidth=1.6;
         c.beginPath();c.ellipse(0,-H*.45,L*.65,H*.25,0,Math.PI*1.1,Math.PI*1.9);c.stroke();
