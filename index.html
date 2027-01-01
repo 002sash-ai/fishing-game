@@ -155,6 +155,7 @@ const RODS=[
     {id:3,name:"Спортивный спиннинг",price:9000,zoneBonus:12,luck:2.4,color:"#ce93d8",c2:"#4a148c",grip:"#1a1a2e",reel:"#e040fb",ring:"#ea80fc",st:"sport",desc:"+12% к зелёной зоне | x2.4 шанс редких рыб"},
     {id:4,name:"Мастерская удочка",price:15000,zoneBonus:16,luck:3.2,color:"#ff7043",c2:"#bf360c",grip:"#3e2723",reel:"#ffab40",ring:"#ffd180",st:"master",desc:"+16% к зелёной зоне | x3.2 шанс редких рыб"},
     {id:5,name:"Золотая удочка удачи",price:30000,zoneBonus:22,luck:4.5,color:"#ffd54f",c2:"#ff8f00",grip:"#4a148c",reel:"#fff59d",ring:"#ffffff",st:"gold",desc:"+22% к зелёной зоне | повышенный шанс редких рыб"},
+    {id:9,name:"Озёрный неон",price:3000000,zoneBonus:24,luck:4.8,color:"#00e5ff",c2:"#006064",grip:"#263238",reel:"#18ffff",ring:"#e0f7fa",st:"lake1",lakeOnly:true,desc:"+24% к зелёной зоне | высокий шанс редких рыб (только озеро)"},
     {id:6,name:"Озёрный карбон",price:3500000,zoneBonus:26,luck:5.2,color:"#26c6da",c2:"#006064",grip:"#263238",reel:"#80deea",ring:"#e0f7fa",st:"lake1",lakeOnly:true,desc:"+26% к зелёной зоне | улучшенный шанс редких рыб (только озеро)"},
     {id:7,name:"Глубинный спиннинг",price:5500000,zoneBonus:31,luck:6.2,color:"#7e57c2",c2:"#311b92",grip:"#212121",reel:"#b39ddb",ring:"#ede7f6",st:"lake2",lakeOnly:true,desc:"+31% к зелёной зоне | высокий шанс редких рыб (только озеро)"},
     {id:8,name:"Удочка Левиафан",price:10000000,zoneBonus:36,luck:7.5,color:"#ff8f00",c2:"#4e342e",grip:"#3e2723",reel:"#ffca28",ring:"#fff8e1",st:"lake3",lakeOnly:true,desc:"+36% к зелёной зоне | лучший шанс редких рыб (только озеро)"}
@@ -400,7 +401,7 @@ let rips=[],splashes=[],bubbles=[];
 // Бонус молнии действует до первой успешно пойманной рыбы.
 let lightningBonus=false,lightningFx=null;
 let radioactiveFishRemaining=0,radioactiveCastsRemaining=0;
-let santaEventUntil=0,santaNextCheck=Date.now()+30000,santaFlight=null,santaGift=null;
+let santaEventUntil=0,santaNextCheck=Date.now()+30*60*1000,santaFlight=null,santaGift=null;
 let santaNextFlight=0;
 
 let mythicCasts=0,mythicPending=false;
@@ -470,8 +471,8 @@ function startSantaEvent(now){
 }
 function checkSantaEvent(now){
     if(now>=santaNextCheck){
-        santaNextCheck=now+30000;
-        if(santaEventUntil<=now && Math.random()<0.05)startSantaEvent(now);
+        santaNextCheck=now+30*60*1000;
+        if(santaEventUntil<=now)startSantaEvent(now);
     }
     if(santaEventUntil>now && !santaFlight && now>=santaNextFlight){
         santaFlight={start:now,duration:9000,giftDropped:false};
@@ -1022,6 +1023,7 @@ $("sellAllBtn").onclick=()=>{if(inv.length){const v=inv.reduce((s,x)=>s+x.pr,0);
 window.onkeydown=e=>{if(e.code==="Space"){e.preventDefault();act()}else if(e.code==="Escape")closeM()};
 
 loadGame();
+startSantaEvent(Date.now());
 updUI();
 requestAnimationFrame(loop);
 
