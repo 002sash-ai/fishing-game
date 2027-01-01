@@ -739,7 +739,7 @@ function bite(){
     $("scLabel").textContent=["ШКАЛА: нажмите ПРОБЕЛ в зелёной зоне!","КРУГ: нажмите ПРОБЕЛ, когда стрелка в зелёном секторе!","ВЕРТИКАЛЬ: нажмите ПРОБЕЛ в зелёной зоне!"][scType];
     $("tz").style.left=zStart+"%";$("tz").style.width=zWidth+"%";$("cur").style.left="0%";
     $("scVZone").style.top=(100-zStart-zWidth)+"%";$("scVZone").style.height=zWidth+"%";
-    $("scCircle").style.background="conic-gradient(from "+(zStart*3.6)+"deg,#263238 0deg "+(zWidth*3.6)+"deg,#263238 "+(zWidth*3.6)+"deg 360deg)";
+    $("scCircle").style.background="conic-gradient(from "+(zStart*3.6)+"deg,#66bb6a 0deg "+(zWidth*3.6)+"deg,#263238 "+(zWidth*3.6)+"deg 360deg)";
     $("scBox").classList.add("active");
     $("st").textContent=curFish.id===10
         ?"✨ МИФИК КЛЮЁТ! Карп кои! Подсекайте на ПРОБЕЛ!"
