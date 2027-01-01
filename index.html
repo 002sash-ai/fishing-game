@@ -1055,7 +1055,6 @@ $("sellAllBtn").onclick=()=>{if(inv.length){const v=inv.reduce((s,x)=>s+x.pr,0);
 window.onkeydown=e=>{if(e.code==="Space"){e.preventDefault();act()}else if(e.code==="Escape")closeM()};
 
 loadGame();
-startSantaEvent(Date.now());
 updUI();
 requestAnimationFrame(loop);
 
