@@ -155,10 +155,10 @@ const RODS=[
     {id:3,name:"Спортивный спиннинг",price:9000,zoneBonus:12,luck:2.4,color:"#ce93d8",c2:"#4a148c",grip:"#1a1a2e",reel:"#e040fb",ring:"#ea80fc",st:"sport",desc:"+12% к зелёной зоне | x2.4 шанс редких рыб"},
     {id:4,name:"Мастерская удочка",price:15000,zoneBonus:16,luck:3.2,color:"#ff7043",c2:"#bf360c",grip:"#3e2723",reel:"#ffab40",ring:"#ffd180",st:"master",desc:"+16% к зелёной зоне | x3.2 шанс редких рыб"},
     {id:5,name:"Золотая удочка удачи",price:30000,zoneBonus:22,luck:4.5,color:"#ffd54f",c2:"#ff8f00",grip:"#4a148c",reel:"#fff59d",ring:"#ffffff",st:"gold",desc:"+22% к зелёной зоне | повышенный шанс редких рыб"},
-    {id:9,name:"Озёрный неон",price:3000000,zoneBonus:24,luck:4.8,color:"#00e5ff",c2:"#006064",grip:"#263238",reel:"#18ffff",ring:"#e0f7fa",st:"lake1",lakeOnly:true,desc:"+24% к зелёной зоне | высокий шанс редких рыб (только озеро)"},
     {id:6,name:"Озёрный карбон",price:3500000,zoneBonus:26,luck:5.2,color:"#26c6da",c2:"#006064",grip:"#263238",reel:"#80deea",ring:"#e0f7fa",st:"lake1",lakeOnly:true,desc:"+26% к зелёной зоне | улучшенный шанс редких рыб (только озеро)"},
     {id:7,name:"Глубинный спиннинг",price:5500000,zoneBonus:31,luck:6.2,color:"#7e57c2",c2:"#311b92",grip:"#212121",reel:"#b39ddb",ring:"#ede7f6",st:"lake2",lakeOnly:true,desc:"+31% к зелёной зоне | высокий шанс редких рыб (только озеро)"},
-    {id:8,name:"Удочка Левиафан",price:10000000,zoneBonus:36,luck:7.5,color:"#ff8f00",c2:"#4e342e",grip:"#3e2723",reel:"#ffca28",ring:"#fff8e1",st:"lake3",lakeOnly:true,desc:"+36% к зелёной зоне | лучший шанс редких рыб (только озеро)"}
+    {id:8,name:"Удочка Левиафан",price:10000000,zoneBonus:36,luck:7.5,color:"#ff8f00",c2:"#4e342e",grip:"#3e2723",reel:"#ffca28",ring:"#fff8e1",st:"lake3",lakeOnly:true,desc:"+36% к зелёной зоне | лучший шанс редких рыб (только озеро)"},
+    {id:9,name:"Озёрный неон",price:15000000,zoneBonus:44,luck:9.2,color:"#00e5ff",c2:"#006064",grip:"#263238",reel:"#18ffff",ring:"#e0f7fa",st:"lake1",lakeOnly:true,desc:"+44% к зелёной зоне | превосходит Левиафан по удаче (только озеро)"}
 ];
 const BAITS=[{mult:1.1,price:1000000,name:"Сияющий червь"},{mult:1.2,price:2500000,name:"Магическая личинка"},{mult:1.3,price:5000000,name:"Золотая икра"},{mult:1.4,price:10000000,name:"Кристальная наживка"},{mult:1.5,price:20000000,name:"Наживка Левиафана"}];
 
@@ -402,7 +402,8 @@ let rips=[],splashes=[],bubbles=[];
 let lightningBonus=false,lightningFx=null;
 let radioactiveFishRemaining=0,radioactiveCastsRemaining=0;
 let santaEventUntil=0,santaNextCheck=Date.now()+30*60*1000,santaFlight=null,santaGift=null;
-let santaNextFlight=0;
+let santaNextFlight=0,santaNextGiftAt=0;
+const santaSnow=Array.from({length:95},()=>({x:Math.random()*680,y:Math.random()*340,r:1+Math.random()*2.5,v:0.7+Math.random()*1.8,drift:(Math.random()-.5)*.8}));
 
 let mythicCasts=0,mythicPending=false;
 const bgFish=[
@@ -476,6 +477,7 @@ function checkSantaEvent(now){
     }
     if(santaEventUntil>now && !santaFlight && now>=santaNextFlight){
         santaFlight={start:now,duration:9000,giftDropped:false};
+        santaNextGiftAt=now+4700;
         santaNextFlight=now+30000;
     }
     if(santaEventUntil>0 && now>=santaEventUntil){
@@ -503,20 +505,29 @@ function drawSantaEvent(t){
         ctx.restore();
         if(p>=.52&&!santaFlight.giftDropped){
             santaFlight.giftDropped=true;
-            santaGift={x:Math.max(55,Math.min(625,x)),y:115,expires:now+3000};
-            $("st").textContent="🎁 ПОДАРОК САНТЫ! Нажми на него за 3 секунды!";
+            santaGift={x:Math.max(55,Math.min(625,x)),y:92,startY:92,targetY:252,dropStart:now,expires:now+4500};
+            $("st").textContent="🎁 ПОДАРОК САНТЫ ПАДАЕТ! Поймай его!";
         }
         if(p>=1)santaFlight=null;
+    }
+    if(santaEventUntil>now&&!santaGift&&!santaFlight){
+        const secs=Math.max(0,Math.ceil((santaNextGiftAt-now)/1000));
+        const mm=String(Math.floor(secs/60)).padStart(2,"0"),ss=String(secs%60).padStart(2,"0");
+        ctx.save();ctx.fillStyle="rgba(7,25,48,.82)";ctx.strokeStyle="rgba(210,240,255,.9)";ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(205,12,270,37,12);ctx.fill();ctx.stroke();
+        ctx.font="bold 15px Segoe UI,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff";ctx.shadowColor="#80d8ff";ctx.shadowBlur=9;ctx.fillText("🎁 Следующий подарок через "+mm+":"+ss,340,31);ctx.restore();
     }
     if(santaGift){
         if(now>=santaGift.expires){santaGift=null;$("st").textContent="Подарок Санты улетел!";}
         else{
-            const g=santaGift,remaining=Math.max(0,(g.expires-now)/3000);
-            ctx.save();ctx.shadowColor="#ffe082";ctx.shadowBlur=18;
+            const g=santaGift,remaining=Math.max(0,(g.expires-now)/4500);
+            const fall=Math.min(1,(now-g.dropStart)/1450);g.y=g.startY+(g.targetY-g.startY)*(1-Math.pow(1-fall,3));
+            ctx.save();ctx.shadowColor="#ffe082";ctx.shadowBlur=22;
+            ctx.fillStyle="rgba(255,255,255,.35)";ctx.beginPath();ctx.ellipse(g.x,g.y+19,22+fall*12,5+fall*3,0,0,Math.PI*2);ctx.fill();
             ctx.fillStyle="#d32f2f";ctx.fillRect(g.x-15,g.y-13,30,27);
             ctx.fillStyle="#ffd54f";ctx.fillRect(g.x-4,g.y-13,8,27);ctx.fillRect(g.x-15,g.y-3,30,7);
             ctx.fillStyle="#ffecb3";ctx.font="bold 20px sans-serif";ctx.textAlign="center";ctx.fillText("🎀",g.x,g.y-19);
-            ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(g.x,g.y,24,0,Math.PI*2*remaining);ctx.stroke();
+            for(let k=0;k<6;k++){const a=now*.006+k*Math.PI/3;ctx.fillStyle="#fff4b0";ctx.beginPath();ctx.arc(g.x+Math.cos(a)*25,g.y+Math.sin(a)*22,2,0,Math.PI*2);ctx.fill();}
+            ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(g.x,g.y,26,0,Math.PI*2*remaining);ctx.stroke();
             ctx.restore();
         }
     }
@@ -741,7 +752,10 @@ function loop(now){
     const t=now||performance.now();
     wt+=.03;ctx.clearRect(0,0,680,340);
 
-    const sg=ctx.createLinearGradient(0,0,0,160);sg.addColorStop(0,"#16295c");sg.addColorStop(1,"#4facfe");
+    const winterEvent=santaEventUntil>Date.now();
+    const sg=ctx.createLinearGradient(0,0,0,160);
+    if(winterEvent){sg.addColorStop(0,"#071b3d");sg.addColorStop(.55,"#477da8");sg.addColorStop(1,"#d5efff");}
+    else{sg.addColorStop(0,"#16295c");sg.addColorStop(1,"#4facfe");}
     ctx.fillStyle=sg;ctx.fillRect(0,0,680,160);
     const sunG=ctx.createRadialGradient(585,52,12,585,52,65);
     sunG.addColorStop(0,"rgba(255,245,170,.95)");sunG.addColorStop(1,"rgba(255,245,170,0)");
@@ -758,7 +772,8 @@ function loop(now){
     });
 
     const wg=ctx.createLinearGradient(0,160,0,340);
-    if(activeLocation==="lake"){wg.addColorStop(0,"#168aad");wg.addColorStop(.5,"#126782");wg.addColorStop(1,"#073b4c");}
+    if(winterEvent){wg.addColorStop(0,"#b8e7f5");wg.addColorStop(.45,"#5b9ebd");wg.addColorStop(1,"#173e68");}
+    else if(activeLocation==="lake"){wg.addColorStop(0,"#168aad");wg.addColorStop(.5,"#126782");wg.addColorStop(1,"#073b4c");}
     else{wg.addColorStop(0,"#0077b6");wg.addColorStop(.5,"#023e8a");wg.addColorStop(1,"#03045e");}
     ctx.fillStyle=wg;ctx.fillRect(0,160,680,180);
 
@@ -827,6 +842,14 @@ function loop(now){
     drawLightning(t);
     drawRadioactiveRain(t);
     drawSantaEvent(t);
+    if(winterEvent){
+        // Праздничная гирлянда над обеими локациями.
+        ctx.save();ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,13);ctx.quadraticCurveTo(340,48,680,13);ctx.stroke();
+        const bulbs=["#ff5252","#ffd740","#69f0ae","#40c4ff","#e040fb"];
+        for(let i=0;i<18;i++){const x=i*40,y=13+Math.sin(i/17*Math.PI)*28;ctx.fillStyle=bulbs[i%bulbs.length];ctx.shadowColor=bulbs[i%bulbs.length];ctx.shadowBlur=10;ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fill();}
+        ctx.restore();
+        santaSnow.forEach(f=>{f.y+=f.v;f.x+=f.drift+Math.sin(wt+f.y*.02)*.35;if(f.y>342){f.y=-5;f.x=Math.random()*680;}if(f.x<0)f.x=680;if(f.x>680)f.x=0;ctx.fillStyle="rgba(255,255,255,.88)";ctx.shadowColor="#dff7ff";ctx.shadowBlur=7;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();});ctx.shadowBlur=0;
+    }
 
     for(let i=rips.length-1;i>=0;i--){
         const p=rips[i];p.r+=.45;p.a-=.014;if(p.a<=0){rips.splice(i,1);continue}
