@@ -289,10 +289,10 @@ const LAKE_FISH=[
     {id:114,name:"Белуга",rar:"Ультра легендарная",rc:"r-ultra",tier:7,minW:20,maxW:120,ch:.01,bp:12000,pk:1800,zw:7,sp:1.02,sh:"beluga",c1:"#71827e",c2:"#c8d0c8",cf:"#354b4a",st:1,sc:1.8}
 ];
 const SEA_FISH=[
-{id:201,name:"Сардина",rar:"Обычная",rc:"r-common",tier:1,minW:.1,maxW:.4,ch:40,bp:18,pk:30,zw:28,sp:.45,sh:"sleek",c1:"#6e9eaa",c2:"#d9e8e4",cf:"#47717d",st:0,sc:.78},
+{id:201,name:"Сардина",rar:"Обычная",rc:"r-common",tier:1,minW:.1,maxW:.4,ch:40,bp:18,pk:30,zw:28,sp:.45,sh:"sardine",c1:"#6e9eaa",c2:"#d9e8e4",cf:"#47717d",st:0,sc:.78},
 {id:202,name:"Рыба-клоун",rar:"Обычная",rc:"r-common",tier:1,minW:.1,maxW:.8,ch:40,bp:24,pk:38,zw:27,sp:.48,sh:"clown",c1:"#f07832",c2:"#fff0d0",cf:"#b94b20",st:0,sc:.9},
 {id:203,name:"Рыба-попугай",rar:"Необычная",rc:"r-uncommon",tier:2,minW:.5,maxW:3,ch:30,bp:30,pk:48,zw:23,sp:.56,sh:"parrot",c1:"#22a98a",c2:"#f2c65d",cf:"#176b70",st:0,sc:1.02},
-{id:204,name:"Морской карась",rar:"Необычная",rc:"r-uncommon",tier:2,minW:.4,maxW:2.5,ch:30,bp:34,pk:52,zw:22,sp:.58,sh:"round",c1:"#4b91ad",c2:"#d6e5df",cf:"#315f7b",st:0,sc:.98},
+{id:204,name:"Морской карась",rar:"Необычная",rc:"r-uncommon",tier:2,minW:.4,maxW:2.5,ch:30,bp:34,pk:52,zw:22,sp:.58,sh:"seabream",c1:"#4b91ad",c2:"#d6e5df",cf:"#315f7b",st:0,sc:.98},
 {id:205,name:"Барракуда",rar:"Редкая",rc:"r-rare",tier:3,minW:2,maxW:18,ch:20,bp:70,pk:85,zw:19,sp:.68,sh:"barracuda",c1:"#668d8d",c2:"#dce4ce",cf:"#405d62",st:1,sc:1.25},
 {id:206,name:"Мурена",rar:"Редкая",rc:"r-rare",tier:3,minW:1,maxW:12,ch:20,bp:58,pk:110,zw:19,sp:.7,sh:"eel",c1:"#55745d",c2:"#b7c58c",cf:"#31483b",st:1,sc:1.18},
 {id:207,name:"Рыба-меч",rar:"Эпическая",rc:"r-epic",tier:4,minW:15,maxW:90,ch:10,bp:220,pk:190,zw:15,sp:.82,sh:"swordfish",c1:"#557f9d",c2:"#d7e6eb",cf:"#294c6b",st:1,sc:1.5},
@@ -309,7 +309,7 @@ function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
     c.save();c.translate(x,y);c.scale(sc,sc);
     const sf="#0b1524",ss="rgba(144,202,249,.38)";
     const b1=sil?sf:f.c1,b2=sil?sf:f.c2,cf=sil?sf:f.cf;
-    const dims={round:[42,22],plump:[46,20],bighead:[54,21],torpedo:[58,16],pike:[62,13],sleek:[45,15],rotan:[44,19],ruffe:[42,17],goldfish:[38,21],koi:[56,19],eel:[78,9],beluga:[65,17],clown:[42,22],parrot:[48,24],barracuda:[68,12],swordfish:[62,15],grouper:[53,26],tuna:[61,19],manta:[60,24],nautilus:[38,27],marlin:[67,14],leviathan:[82,23]};
+    const dims={round:[42,22],plump:[46,20],bighead:[54,21],torpedo:[58,16],pike:[62,13],sleek:[45,15],rotan:[44,19],ruffe:[42,17],goldfish:[38,21],koi:[56,19],eel:[78,9],beluga:[65,17],clown:[42,22],parrot:[48,24],barracuda:[68,12],swordfish:[62,15],grouper:[53,26],tuna:[61,19],manta:[60,24],nautilus:[38,27],marlin:[67,14],leviathan:[82,23],sardine:[51,11],seabream:[46,23]};
     const [L,H]=dims[f.sh]||[46,18];
 
     c.save();c.translate(-L*.85,0);c.rotate(Math.sin(ang)*.22);
@@ -339,6 +339,8 @@ function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
     c.beginPath();
     if(f.sh==="pike"){c.moveTo(L,2);c.quadraticCurveTo(L*.4,-H,-L*.9,-H*.55);c.lineTo(-L*.9,H*.55);c.quadraticCurveTo(L*.3,H,L,4)}
     else if(f.sh==="eel"){c.moveTo(L,0);c.bezierCurveTo(L*.55,-H*1.6,-L*.35,H*1.5,-L,0);c.bezierCurveTo(-L*.35,-H*1.3,L*.55,H*1.3,L,0)}
+    else if(f.sh==="sardine"){c.moveTo(L,0);c.quadraticCurveTo(L*.2,-H*.75,-L*.9,-H*.32);c.quadraticCurveTo(-L*1.05,0,-L*.9,H*.32);c.quadraticCurveTo(L*.2,H*.75,L,0)}
+    else if(f.sh==="seabream"){c.moveTo(L*.9,0);c.quadraticCurveTo(L*.7,-H*1.15,-L*.3,-H);c.quadraticCurveTo(-L,-H*.65,-L*.85,0);c.quadraticCurveTo(-L*.7,H*.85,L*.1,H);c.quadraticCurveTo(L*.75,H*.75,L*.9,0)}
     else if(f.sh==="manta"){c.moveTo(L*.92,0);c.quadraticCurveTo(L*.35,-H*.35,0,-H*.95);c.quadraticCurveTo(-L*.55,-H*.85,-L*.95,-H*.45);c.lineTo(-L*.7,0);c.lineTo(-L*.95,H*.45);c.quadraticCurveTo(-L*.4,H*.88,0,H*.95);c.quadraticCurveTo(L*.35,H*.35,L*.92,0)}
     else if(f.sh==="nautilus"){c.moveTo(L*.85,0);c.quadraticCurveTo(L*.5,-H*1.1,-L*.3,-H);c.quadraticCurveTo(-L*1.05,-H*.65,-L*.9,0);c.quadraticCurveTo(-L*.75,H*.9,L*.2,H);c.quadraticCurveTo(L*.75,H*.75,L*.85,0)}
     else if(f.sh==="swordfish"||f.sh==="marlin"){c.moveTo(L*1.95,-H*.03);c.lineTo(L*.55,-H*.12);c.quadraticCurveTo(L*.35,-H,-L*.72,-H*.78);c.quadraticCurveTo(-L,H*.0,-L*.68,H*.68);c.quadraticCurveTo(L*.25,H*.8,L*.7,H*.12);c.lineTo(L*1.95,-H*.03)}
