@@ -399,9 +399,9 @@ function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
         }else if(f.id===204){ // морской карась: высокий спинной плавник и вертикальные полосы
             c.fillStyle=cf;c.beginPath();c.moveTo(-L*.55,-H*.65);c.lineTo(-L*.42,-H*1.5);c.lineTo(-L*.2,-H*.82);c.lineTo(L*.05,-H*1.65);c.lineTo(L*.22,-H*.72);c.lineTo(L*.5,-H*1.25);c.lineTo(L*.62,-H*.45);c.closePath();c.fill();
             c.strokeStyle="rgba(230,245,245,.75)";c.lineWidth=3;for(let xx=-L*.4;xx<L*.5;xx+=L*.27){c.beginPath();c.moveTo(xx,-H*.62);c.lineTo(xx+3,H*.58);c.stroke();}
-        }else if(f.id===205){ // барракуда: длинная челюсть и острые зубы
-            c.fillStyle=cf;c.beginPath();c.moveTo(L*.72,-H*.2);c.lineTo(L*1.45,-H*.08);c.lineTo(L*.76,H*.2);c.closePath();c.fill();
-            c.strokeStyle="#f5f2d9";c.lineWidth=1.2;for(let k=0;k<6;k++){const xx=L*.72+k*2.5;c.beginPath();c.moveTo(xx,-H*.08);c.lineTo(xx+1,H*.13);c.stroke();}
+        }else if(f.id===205){ // барракуда: узкая пасть и ряд мелких острых зубов
+            c.strokeStyle="#172b35";c.lineWidth=1.5;c.beginPath();c.moveTo(L*.48,H*.02);c.lineTo(L*.91,H*.1);c.stroke();
+            c.fillStyle="#f8f2d9";for(let k=0;k<7;k++){const xx=L*.53+k*L*.052;const yy=H*(.025+k*.011);c.beginPath();c.moveTo(xx,yy);c.lineTo(xx+1.6,yy+3.1);c.lineTo(xx+3.2,yy+.7);c.closePath();c.fill();}
             c.fillStyle=cf;c.beginPath();c.moveTo(-L*.5,-H*.45);c.lineTo(-L*.2,-H*1.45);c.lineTo(L*.08,-H*.55);c.closePath();c.fill();
         }else if(f.id===206){ // мурена: вытянутая змеевидная голова, жабры и раскрытая пасть
             c.fillStyle="#172b28";c.beginPath();c.ellipse(L*.72,H*.12,L*.25,H*.12,0,0,Math.PI*2);c.fill();
