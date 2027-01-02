@@ -341,10 +341,11 @@ function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
 
     c.beginPath();
     if(f.sh==="pike"){c.moveTo(L,2);c.quadraticCurveTo(L*.4,-H,-L*.9,-H*.55);c.lineTo(-L*.9,H*.55);c.quadraticCurveTo(L*.3,H,L,4)}
+    else if(f.sh==="manta"){c.moveTo(-L*.72,0);c.quadraticCurveTo(-L*1.18,-1,-L*1.82,0);c.quadraticCurveTo(-L*1.18,1,-L*.72,0)}
     else if(f.sh==="eel"){c.moveTo(L,0);c.bezierCurveTo(L*.55,-H*1.6,-L*.35,H*1.5,-L,0);c.bezierCurveTo(-L*.35,-H*1.3,L*.55,H*1.3,L,0)}
     else if(f.sh==="sardine"){c.moveTo(L,0);c.quadraticCurveTo(L*.2,-H*.75,-L*.9,-H*.32);c.quadraticCurveTo(-L*1.05,0,-L*.9,H*.32);c.quadraticCurveTo(L*.2,H*.75,L,0)}
     else if(f.sh==="seabream"){c.moveTo(L*.9,0);c.quadraticCurveTo(L*.7,-H*1.15,-L*.3,-H);c.quadraticCurveTo(-L,-H*.65,-L*.85,0);c.quadraticCurveTo(-L*.7,H*.85,L*.1,H);c.quadraticCurveTo(L*.75,H*.75,L*.9,0)}
-    else if(f.sh==="manta"){c.moveTo(L*.92,0);c.quadraticCurveTo(L*.35,-H*.35,0,-H*.95);c.quadraticCurveTo(-L*.55,-H*.85,-L*.95,-H*.45);c.lineTo(-L*.7,0);c.lineTo(-L*.95,H*.45);c.quadraticCurveTo(-L*.4,H*.88,0,H*.95);c.quadraticCurveTo(L*.35,H*.35,L*.92,0)}
+    else if(f.sh==="manta"){c.moveTo(L*.78,0);c.quadraticCurveTo(L*.43,-H*.18,L*.18,-H*.52);c.quadraticCurveTo(-L*.12,-H*2.45,-L*.58,-H*2.05);c.quadraticCurveTo(-L*.82,-H*1.72,-L*.72,-H*.72);c.quadraticCurveTo(-L*.88,-H*.35,-L*.78,0);c.quadraticCurveTo(-L*.88,H*.35,-L*.72,H*.72);c.quadraticCurveTo(-L*.82,H*1.72,-L*.58,H*2.05);c.quadraticCurveTo(-L*.12,H*2.45,L*.18,H*.52);c.quadraticCurveTo(L*.43,H*.18,L*.78,0)}
     else if(f.sh==="nautilus"){c.moveTo(L*.85,0);c.quadraticCurveTo(L*.5,-H*1.1,-L*.3,-H);c.quadraticCurveTo(-L*1.05,-H*.65,-L*.9,0);c.quadraticCurveTo(-L*.75,H*.9,L*.2,H);c.quadraticCurveTo(L*.75,H*.75,L*.85,0)}
     else if(f.sh==="swordfish"||f.sh==="marlin"){c.moveTo(L*1.95,-H*.03);c.lineTo(L*.55,-H*.12);c.quadraticCurveTo(L*.35,-H,-L*.72,-H*.78);c.quadraticCurveTo(-L,H*.0,-L*.68,H*.68);c.quadraticCurveTo(L*.25,H*.8,L*.7,H*.12);c.lineTo(L*1.95,-H*.03)}
     else if(f.sh==="barracuda"){c.moveTo(L*1.2,0);c.quadraticCurveTo(L*.35,-H*.65,-L*.9,-H*.5);c.lineTo(-L*.98,0);c.quadraticCurveTo(-L*.2,H*.5,L*1.2,0)}
@@ -416,12 +417,13 @@ function drawFish(c,f,x,y,sc=1,sil=false,ang=0){
         }else if(f.id===209){ // тунец: серповидный хвост и ряд малых плавничков
             c.fillStyle=cf;c.beginPath();c.moveTo(-L*.75,0);c.lineTo(-L*1.18,-H*.85);c.lineTo(-L*1.02,0);c.lineTo(-L*1.18,H*.85);c.closePath();c.fill();
             c.fillStyle="#d4b75b";for(let k=0;k<7;k++){const xx=-L*.45+k*L*.14;c.beginPath();c.moveTo(xx,-H*.55);c.lineTo(xx+5,-H*1.0);c.lineTo(xx+9,-H*.48);c.closePath();c.fill();}
-        }else if(f.id===210){ // скат манта: плоский ромбовидный диск, головные лопасти, жаберные щели и хвост-хлыст
-            c.fillStyle=b1;c.beginPath();c.moveTo(L*.55,0);c.quadraticCurveTo(L*.18,-H*.35,-L*.18,-H*1.02);c.quadraticCurveTo(-L*.72,-H*1.18,-L*1.02,-H*.72);c.lineTo(-L*.72,0);c.lineTo(-L*1.02,H*.72);c.quadraticCurveTo(-L*.72,H*1.18,-L*.18,H*1.02);c.quadraticCurveTo(L*.18,H*.35,L*.55,0);c.closePath();c.fill();
-            c.fillStyle=cf;c.beginPath();c.moveTo(L*.58,-H*.12);c.quadraticCurveTo(L*.92,-H*.78,L*1.02,-H*.62);c.lineTo(L*.86,-H*.05);c.closePath();c.fill();c.beginPath();c.moveTo(L*.58,H*.12);c.quadraticCurveTo(L*.92,H*.78,L*1.02,H*.62);c.lineTo(L*.86,H*.05);c.closePath();c.fill();
-            c.strokeStyle="#263b50";c.lineWidth=1.5;for(let k=0;k<5;k++){const xx=L*.23-k*3;c.beginPath();c.moveTo(xx,-H*.2);c.lineTo(xx-1,H*.2);c.stroke();}
-            c.strokeStyle="#9db8c1";c.lineWidth=1.1;c.beginPath();c.moveTo(-L*.7,0);c.quadraticCurveTo(-L*1.2,2,-L*1.65,0);c.stroke();
-            c.fillStyle="#101e2b";c.beginPath();c.arc(L*.58,-H*.2,1.8,0,Math.PI*2);c.arc(L*.58,H*.2,1.8,0,Math.PI*2);c.fill();
+        }else if(f.id===210){ // манта: широкие треугольные грудные крылья, голова с лопастями и жаберные щели снизу
+            const underside=c.createLinearGradient(0,-H*1.8,0,H*1.8);underside.addColorStop(0,b1);underside.addColorStop(.52,b1);underside.addColorStop(1,b2);
+            c.fillStyle=underside;c.beginPath();c.moveTo(L*.68,0);c.quadraticCurveTo(L*.25,-H*.25,-L*.08,-H*1.9);c.quadraticCurveTo(-L*.42,-H*2.25,-L*.62,-H*1.9);c.quadraticCurveTo(-L*.78,-H*1.45,-L*.62,-H*.55);c.quadraticCurveTo(-L*.85,0,-L*.62,H*.55);c.quadraticCurveTo(-L*.78,H*1.45,-L*.62,H*1.9);c.quadraticCurveTo(-L*.42,H*2.25,-L*.08,H*1.9);c.quadraticCurveTo(L*.25,H*.25,L*.68,0);c.closePath();c.fill();
+            c.fillStyle=cf;c.beginPath();c.moveTo(L*.55,-H*.12);c.quadraticCurveTo(L*.95,-H*.42,L*1.02,-H*.7);c.quadraticCurveTo(L*.9,-H*.82,L*.72,-H*.45);c.closePath();c.fill();c.beginPath();c.moveTo(L*.55,H*.12);c.quadraticCurveTo(L*.95,H*.42,L*1.02,H*.7);c.quadraticCurveTo(L*.9,H*.82,L*.72,H*.45);c.closePath();c.fill();
+            c.strokeStyle="#314653";c.lineWidth=1.35;for(let k=0;k<5;k++){const xx=L*.34-k*3.1;c.beginPath();c.moveTo(xx,-H*.12);c.quadraticCurveTo(xx-2,0,xx-1,H*.16);c.stroke();}
+            c.fillStyle="#172a38";c.beginPath();c.ellipse(L*.56,-H*.19,2.1,1.7,0,0,Math.PI*2);c.ellipse(L*.56,H*.19,2.1,1.7,0,0,Math.PI*2);c.fill();
+            c.strokeStyle="#b7cbd0";c.lineWidth=1.4;c.beginPath();c.moveTo(-L*.62,0);c.quadraticCurveTo(-L*1.18,-1,-L*1.82,0);c.stroke();
         }else if(f.id===211){ // наутилус: спиральная раковина с камерами и щупальца
             c.fillStyle="#d5ad7e";c.beginPath();c.arc(-L*.12,0,H*.92,0,Math.PI*2);c.fill();c.strokeStyle="#fff0d6";c.lineWidth=2;
             for(let k=1;k<=4;k++){c.beginPath();c.arc(-L*.12,0,H*.92*k/5,-1.2,1.2);c.stroke();}
